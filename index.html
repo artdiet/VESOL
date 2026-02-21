@@ -1,96 +1,170 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            background-color: #F5D0A9;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        h1 {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        form {
-            text-align: center;
-            margin: 20px auto; /* Added margin: 0 auto; to center the form */
-        }
-
-        label {
-            display: block;
-            margin-bottom: 10px;
-        }
-
-        input[type="number"] {
-            width: 50px;
-        }
-
-        button[type="submit"] {
-            display: block;
-            margin: 20px auto;
-        }
-    </style>
-    <title>3rd Grade Math Quiz</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VESOL - Virginia SOL Test Prep</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <h1>Set up your math quiz</h1>
-    
-    <form id="quiz-setup-form">
-        <label><input type="radio" name="quiz-type" value="standard" checked> Standard Quiz</label>
-        <label><input type="radio" name="quiz-type" value="random"> Random Quiz</label>
-        <label><input type="radio" name="quiz-type" value="custom"> Custom Quiz</label>
-    
-        <div id="custom-options" style="display:none;">
-            <label>Basic Addition: <input type="number" name="1" min="0" max="10" value="0"></label>
-            <label>Basic Subtraction: <input type="number" name="2" min="0" max="10" value="0"></label>
-            <label>Skip Counting by 5s: <input type="number" name="3" min="0" max="10" value="0"></label>
-            <label>Counting Objects: <input type="number" name="4" min="0" max="10" value="0"></label>
-            <label>Basic Multiplication by 2: <input type="number" name="5" min="0" max="10" value="0"></label>
-            <label>Determining Half of a Number: <input type="number" name="6" min="0" max="10" value="0"></label>
-            <label>Number Line Place Value: <input type="number" name="7" min="0" max="10" value="0"></label>
-            <label>Value of Nickels: <input type="number" name="8" min="0" max="10" value="0"></label>
-            <label>Hours on a Digital Clock: <input type="number" name="9" min="0" max="10" value="0"></label>
-            <label>Shapes by Number of Sides: <input type="number" name="10" min="0" max="10" value="0"></label>
-            <label>Basic Graphs: <input type="number" name="11" min="0" max="10" value="0"></label>
-            <label>Basic Square Numbers: <input type="number" name="12" min="0" max="10" value="0"></label>
-            <label>Comparing Numbers: <input type="number" name="13" min="0" max="10" value="0"></label>
-        </div>
-    
-        <button type="submit">Start Quiz</button>
-    </form>
+  <div class="app-container">
 
-    <script>
-        document.getElementById('quiz-setup-form').addEventListener('submit', function(event) {
-            event.preventDefault();
-            var formData = new FormData(event.target);
-            var quizType = formData.get('quiz-type');
-        
-            if (quizType === 'custom') {
-                // Generate a custom quiz string
-                var customQuizString = 'custom-quiz=';
-                for (let i = 1; i <= 13; i++) {
-                    let count = parseInt(formData.get('question-type-' + i), 10) || 0;
-                    customQuizString += (count > 0) ? `${i}-${count}-` : '';
-                }
-                // Remove trailing hyphen if present
-                customQuizString = customQuizString.replace(/-$/, '');
-                window.location.href = 'test2.html?data=' + encodeURIComponent(customQuizString);
-            } else {
-                // For standard or random quizzes, just pass the quiz type
-                window.location.href = 'test2.html?data=' + encodeURIComponent(quizType);
-            }
-        });
-        
-        document.getElementsByName('quiz-type').forEach(input => {
-            input.addEventListener('change', function() {
-                document.getElementById('custom-options').style.display = this.value === 'custom' ? 'block' : 'none';
-            });
-        });
-    </script>
+    <!-- ============ HEADER ============ -->
+    <header class="app-header">
+      <img src="pictures/VAAPlogo.png" alt="VAAP Logo" class="app-header__logo">
+      <h1 class="app-header__title">Math Test Prep</h1>
+      <p class="app-header__subtitle">Virginia SOL &middot; 3rd Grade Adapted Curriculum</p>
+    </header>
+
+    <!-- ============ SETUP SCREEN ============ -->
+    <section id="setup-screen" class="screen setup-screen">
+      <form id="setup-form" class="card card--elevated" style="width:100%;max-width:480px">
+        <div class="quiz-type-group">
+          <span class="quiz-type-group__label">Quiz Mode</span>
+
+          <label class="radio-card radio-card--selected">
+            <input type="radio" name="quiz-type" value="standard" checked>
+            <div>
+              <div class="radio-card__text">Standard Quiz</div>
+              <div class="radio-card__desc">All 13 question types in order</div>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="quiz-type" value="random">
+            <div>
+              <div class="radio-card__text">Random Quiz</div>
+              <div class="radio-card__desc">All 13 types in shuffled order</div>
+            </div>
+          </label>
+
+          <label class="radio-card">
+            <input type="radio" name="quiz-type" value="custom">
+            <div>
+              <div class="radio-card__text">Custom Quiz</div>
+              <div class="radio-card__desc">Choose which types and how many</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Custom quiz options -->
+        <div id="custom-options" class="custom-options" style="margin-top:var(--space-lg)">
+          <div class="custom-options__grid">
+            <span class="custom-options__label">Basic Addition</span>
+            <input class="custom-options__input" type="number" name="type-1" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Basic Subtraction</span>
+            <input class="custom-options__input" type="number" name="type-2" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Skip Counting by 5s</span>
+            <input class="custom-options__input" type="number" name="type-3" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Counting Objects</span>
+            <input class="custom-options__input" type="number" name="type-4" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Multiplication by 2</span>
+            <input class="custom-options__input" type="number" name="type-5" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Determining Half</span>
+            <input class="custom-options__input" type="number" name="type-6" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Number Line Place Value</span>
+            <input class="custom-options__input" type="number" name="type-7" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Value of Nickels</span>
+            <input class="custom-options__input" type="number" name="type-8" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Hours on a Clock</span>
+            <input class="custom-options__input" type="number" name="type-9" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Shapes by Sides</span>
+            <input class="custom-options__input" type="number" name="type-10" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Basic Graphs</span>
+            <input class="custom-options__input" type="number" name="type-11" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Square Numbers</span>
+            <input class="custom-options__input" type="number" name="type-12" min="0" max="10" value="0">
+
+            <span class="custom-options__label">Comparing Numbers</span>
+            <input class="custom-options__input" type="number" name="type-13" min="0" max="10" value="0">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--large btn--full" style="margin-top:var(--space-xl)">
+          Start Quiz
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ QUIZ SCREEN ============ -->
+    <section id="quiz-screen" class="screen quiz-screen">
+      <!-- Progress -->
+      <div class="progress">
+        <div class="progress__bar-track">
+          <div class="progress__bar-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress__text" id="progress-text">1 / 13</span>
+      </div>
+
+      <!-- Question badge -->
+      <div class="text-center">
+        <span class="question-badge" id="question-badge">Addition</span>
+      </div>
+
+      <!-- Visual area (images, emoji, number line, graph) -->
+      <div class="visual-box" id="visual-box"></div>
+
+      <!-- Question text -->
+      <div class="question-text" id="question-text"></div>
+
+      <!-- Answers -->
+      <div class="answers-grid" id="answers-container"></div>
+
+      <!-- Feedback -->
+      <div class="feedback" id="feedback"></div>
+    </section>
+
+    <!-- ============ RESULTS SCREEN ============ -->
+    <section id="results-screen" class="screen results-screen">
+      <h2 class="results-screen__title">Quiz Complete</h2>
+
+      <div class="card card--elevated">
+        <div class="results-score">
+          <div class="results-score__item">
+            <span class="results-score__number results-score__number--correct" id="result-correct">0</span>
+            <span class="results-score__label">Correct</span>
+          </div>
+          <div class="results-score__item">
+            <span class="results-score__number results-score__number--incorrect" id="result-incorrect">0</span>
+            <span class="results-score__label">Incorrect</span>
+          </div>
+          <div class="results-score__item">
+            <span class="results-score__number results-score__number--neutral" id="result-percentage">0%</span>
+            <span class="results-score__label">Score</span>
+          </div>
+          <div class="results-score__item">
+            <span class="results-score__number results-score__number--neutral" id="result-avg-time">0s</span>
+            <span class="results-score__label">Avg Time</span>
+          </div>
+        </div>
+
+        <div class="results-details" id="results-breakdown" style="margin-top:var(--space-lg)">
+          <!-- Per-category rows rendered by JS -->
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn btn--primary" id="btn-retry">New Quiz</button>
+        <button class="btn btn--secondary" id="btn-retry-same">Retry Same Quiz</button>
+      </div>
+    </section>
+
+  </div>
+
+  <script type="module">
+    import { init } from './js/app.js';
+    init();
+  </script>
 </body>
 </html>
-<!-- END: Interactive Page -->
