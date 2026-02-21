@@ -1,0 +1,117 @@
+// Import the function to be tested
+const { showNextQuestion } = require('./test2');
+
+describe('showNextQuestion', () => {
+  beforeEach(() => {
+    // Set up the necessary DOM elements for testing
+    document.body.innerHTML = `
+      <div id="answer1"></div>
+      <div id="answer2"></div>
+      <div id="answer3"></div>
+      <div id="box"></div>
+      <div id="question"></div>
+      <div id="feedback"></div>
+      <div id="number-line-container"></div>
+      <div id="build-quiz"></div>
+      <div id="quiz-setup"></div>
+      <div id="quiz-setup-form"></div>
+    `;
+  });
+
+  test('should reset the style properties and content of DOM elements', () => {
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the style properties and content of DOM elements are reset
+    expect(document.getElementById('answer1').style.backgroundColor).toBe('#f9f9f9');
+    expect(document.getElementById('answer2').style.backgroundColor).toBe('#f9f9f9');
+    expect(document.getElementById('answer3').style.backgroundColor).toBe('#f9f9f9');
+    expect(document.getElementById('answer1').style.border).toBe('1px solid #ccc');
+    expect(document.getElementById('answer2').style.border).toBe('1px solid #ccc');
+    expect(document.getElementById('answer3').style.border).toBe('1px solid #ccc');
+    expect(document.getElementById('box').style.display).toBe('none');
+    expect(document.getElementById('box').style.border).toBe('none');
+    expect(document.getElementById('box').style.padding).toBe('0');
+    expect(document.getElementById('box').innerHTML).toBe('');
+    expect(document.getElementById('box').style.fontSize).toBe('2em');
+    expect(document.getElementById('box').style.width).toBe('auto');
+    expect(document.getElementById('box').style.height).toBe('auto');
+    expect(document.getElementById('box').style.margin).toBe('0');
+    expect(document.getElementById('question').innerHTML).toBe('');
+    expect(document.getElementById('feedback').style.display).toBe('none');
+    expect(document.getElementById('feedback').innerHTML).toBe('');
+    expect(document.getElementById('number-line-container').style.display).toBe('none');
+    expect(document.getElementById('answer1').style.fontSize).toBe('2em');
+    expect(document.getElementById('answer2').style.fontSize).toBe('2em');
+    expect(document.getElementById('answer3').style.fontSize).toBe('2em');
+    expect(document.getElementById('box').style.width).toBe('auto');
+    expect(document.getElementById('box').style.height).toBe('auto');
+    expect(document.getElementById('build-quiz').style.display).toBe('none');
+    expect(document.getElementById('quiz-setup').style.display).toBe('none');
+    expect(document.getElementById('quiz-setup-form').style.display).toBe('none');
+  });
+
+  test('should call the appropriate populateQuestionType function based on question type index', () => {
+    // Mock the questionTypes array and questionTypeIndex
+    const questionTypes = [1, 2, 3, 4, 5];
+    let questionTypeIndex = 1;
+
+    // Mock the populateQuestionType functions
+    const populateQuestionType1 = jest.fn();
+    const populateQuestionType2 = jest.fn();
+    const populateQuestionType3 = jest.fn();
+    const populateQuestionType4 = jest.fn();
+    const populateQuestionType5 = jest.fn();
+
+    // Assign the mock functions to the global object
+    global.populateQuestionType1 = populateQuestionType1;
+    global.populateQuestionType2 = populateQuestionType2;
+    global.populateQuestionType3 = populateQuestionType3;
+    global.populateQuestionType4 = populateQuestionType4;
+    global.populateQuestionType5 = populateQuestionType5;
+
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the appropriate populateQuestionType function is called
+    expect(populateQuestionType1).toHaveBeenCalled();
+
+    // Update the questionTypeIndex
+    questionTypeIndex++;
+
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the appropriate populateQuestionType function is called
+    expect(populateQuestionType2).toHaveBeenCalled();
+
+    // Update the questionTypeIndex
+    questionTypeIndex++;
+
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the appropriate populateQuestionType function is called
+    expect(populateQuestionType3).toHaveBeenCalled();
+
+    // Update the questionTypeIndex
+    questionTypeIndex++;
+
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the appropriate populateQuestionType function is called
+    expect(populateQuestionType4).toHaveBeenCalled();
+
+    // Update the questionTypeIndex
+    questionTypeIndex++;
+
+    // Call the function to be tested
+    showNextQuestion();
+
+    // Assert that the appropriate populateQuestionType function is called
+    expect(populateQuestionType5).toHaveBeenCalled();
+  });
+
+  // Add more tests as needed
+});

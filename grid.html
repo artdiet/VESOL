@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Grid with Labels</title>
+    <style>
+        .outer-box {
+            border: 2px solid black;
+            width: max-content;
+            padding: 10px;
+            position: relative;
+            margin: 20px;
+        }
+        .grid-container {
+            display: grid;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .grid-item {
+            width: 50px;
+            height: 50px;
+            border: 1px solid black;
+        }
+        .label {
+            position: absolute;
+            font-weight: bold;
+            background: white;
+            padding: 0 5px;
+            font-size: 18px;
+        }
+        .label-top {
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+
+        }
+        .label-left {
+            top: 50%;
+            left: -40px;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+<body>
+    <div class="outer-box" id="outer-box1">
+        <div class="grid-container" id="grid-container">
+            <!-- Grid items will be added here -->
+            <div class="label label-top" id="label-top">0</div>
+            <div class="label label-left" id="label-left">0</div>
+        </div>
+    </div>
+    <script>
+        function generateGrid(size) {
+            const gridContainer = document.getElementById('grid-container');
+            gridContainer.innerHTML = ''; // Clear any existing grid
+            gridContainer.style.gridTemplateColumns = `repeat(${size}, 50px)`;
+            gridContainer.style.gridTemplateRows = `repeat(${size}, 50px)`;
+
+            for (let i = 0; i < size * size; i++) {
+                const gridItem = document.createElement('div');
+                gridItem.classList.add('grid-item');
+                gridContainer.appendChild(gridItem);
+            }
+
+            // Set label values
+            document.getElementById('label-top').textContent = size;
+            document.getElementById('label-left').textContent = size;
+        }
+
+        // Example to create a grid of size 4x4
+        generateGrid(4);
+    </script>
+</body>
+</html>

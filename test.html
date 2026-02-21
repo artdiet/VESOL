@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 1.2em;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .question p {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+
+        .answers {
+            display: flex;
+            justify-content: space-around; /* This will space out the boxes evenly */
+            align-items: center; /* This ensures the boxes align vertically in the center */
+        }
+
+        .answer {
+            flex: 1 1 30%; /* This will give each box 30% of the space */
+            margin: 0 1%; /* This provides a small margin on the left and right */
+            padding: 20px;
+            height: 150px; /* You can adjust this as needed */
+            border: 1px solid #ccc;
+            display: flex; /* Use flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-size: 1.2em;
+        }
+
+        .answer:hover {
+            transform: scale(1.05);
+        }
+        
+        .correct-answer,
+        .incorrect-answer {
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .correct-answer {
+            background-color: #cfc;
+            border-color: #2e8b57;
+        }
+        .incorrect-answer {
+            background-color: #fcc;
+            border-color: #dc143c;
+        }
+        #feedback {
+            display: none;
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            text-align: center;
+            font-size: 1.5em;
+            color: #333;
+        }
+        .underline {
+            text-decoration: underline;
+            text-decoration-style: solid;
+            text-decoration-thickness: 2px;
+        }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h1>Interactive Quiz</h1>
+                <div class="question-container" id="question-container">
+                    <p id="question"></p>
+                    <div class="answers">
+                        <div class="answer" id="answer1" onclick="checkAnswer(1)"></div>
+                        <div class="answer" id="answer2" onclick="checkAnswer(2)"></div>
+                        <div class="answer" id="answer3" onclick="checkAnswer(3)"></div>
+                    </div>
+                </div>
+                <div id="feedback"></div>
+                
+                <div id ="nextquestion">
+                    <button id="next-question-button" onclick="populateNextQuestion()" style="display:none;">Next Question</button>
+                </div>
+
+                <div>
+                    <p>Correct: <span id="correct">0</span></p>
+                    <p>Incorrect: <span id="incorrect">0</span></p>
+                    <p>Average Time to Answer: <span id="averageTime">0</span> seconds</p>
+                </div>
+                <a href="index.html" class="home">Return to Home Page</a>
+            </div>
+
+        </body>
+            <script>
+                
+                // Global variables
+                var correctAnswerValue;
+                var correctAnswers = [];
+                var times = [];
+                var startTime;
+                var currentQuestionIndex = 1; // Start with question 1
+                var totalNumberOfQuestions = 2; // Set this to the total number of questions you have
+                
+                // Shuffle function
+                function shuffleArray(array) {
+                    for (let i = array.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [array[i], array[j]] = [array[j], array[i]];
+                    }
+                }
+
+                // Generate a unique random number
+                function generateUniqueRandom(correct, range) {
+                    let unique;
+                    do {
+                        unique = Math.floor(Math.random() * range) + 1;
+                    } while (unique === correct);
+                    return unique;
+                }
+
+                // Function to check the answer
+                function checkAnswer(selectedAnswer) {
+                    
+                    var selectedElement = document.getElementById("answer" + selectedAnswer); // Use selectedAnswer directly
+                    var selectedAnswerValue = selectedElement.textContent || selectedElement.innerText;
+                    var correct = parseInt(selectedAnswerValue, 10) === correctAnswerValue;
+
+                    var endTime = new Date().getTime();
+                    var timeTaken = (endTime - startTime) / 1000;
+                    times.push(timeTaken);
+                    var averageTime = times.reduce((a, b) => a + b, 0) / times.length;
+                    document.getElementById("averageTime").innerHTML = averageTime.toFixed(2);
+                    console.log("checkAnswer() selectedAnswer: " + selectedAnswer)
+                    console.log("checkAnswer() correctAnswerValue: " + correctAnswerValue) 
+                    console.log("checkAnswer() correctAnswers: " + correctAnswers)
+                    console.log("checkAnswer() times: " + times)
+                    console.log("checkAnswer() averageTime: " + averageTime)
+                    console.log("checkAnswer() currentQuestionIndex: " + currentQuestionIndex)
+                    console.log("checkAnswer() totalNumberOfQuestions: " + totalNumberOfQuestions)
+                    console.log("checkAnswer() startTime: " + startTime)
+                    console.log("checkAnswer() endTime: " + endTime)
+                    console.log("checkAnswer() timeTaken: " + timeTaken)
+                    console.log("checkAnswer() correct: " + correct)
+                    console.log("checkAnswer() selectedElement: " + selectedElement)
+                    console.log("checkAnswer() selectedAnswerValue: " + selectedAnswerValue)
+
+                    // Determine if the selected answer is correct
+                    var correct = parseInt(selectedAnswer, 10) === correctAnswerValue;
+                    console.log("var correct = parseInt(selectedAnswer, 10) === correctAnswerValue;")
+                    console.log("checkAnswer  correct " + correct)
+                    // Get all answer elements
+                    var answerElements = document.getElementsByClassName("answer");
+                    console.log("var answerElements = document.getElementsByClassName('answer');")
+                    console.log("checkAnswer() answerElements: " + answerElements)
+                    console.log("checkAnswer() answerElements.length: " + answerElements.length)
+                    console.log("checkAnswer() answerElements[0]: " + answerElements[0])
+
+                    // Remove previous classes and disable further clicks
+                    for (var i = 0; i < answerElements.length; i++) {
+                        answerElements[i].classList.remove("correct-answer", "incorrect-answer");
+                        answerElements[i].style.pointerEvents = 'none'; // Disable further clicks
+                    }
+
+                    // Get feedback element
+                    var feedbackElement = document.getElementById("feedback");
+                    console.log("var feedbackElement = document.getElementById('feedback');")
+                    console.log("correct: " + correct)
+                    console.log("conducting if/else statement for correct")
+                    // Check if the selected answer is correct and apply classes
+                    if (correct) {
+                        correctAnswers.push(correctAnswerValue); // Push the correct value, not the selectedAnswer
+                        feedbackElement.innerHTML = "Correct!";
+                        feedbackElement.className = "correct-answer";
+                        feedbackElement.style.display = "block";
+                        document.getElementById("correct").innerHTML = correctAnswers.length;
+                    } else {
+                        feedbackElement.innerHTML = "Incorrect!";
+                        feedbackElement.className = "incorrect-answer";
+                        feedbackElement.style.display = "block";
+                        document.getElementById("incorrect").innerHTML = times.length - correctAnswers.length;
+                    }
+
+                    
+                    // Now you can log and use selectedAnswerValue and correct
+                    console.log("Selected Answer Value: ", selectedAnswerValue);
+                     console.log("Is the selected answer correct? ", correct);
+                    if (selectedElement) {
+                        selectedElement.classList.add(correct ? "correct-answer" : "incorrect-answer");
+                    } else {
+                        console.error("Selected element does not exist: answer" + selectedAnswer);
+                    }
+
+                    // call populateNextQuestion()
+                    console.log("calling populateNextQuestion() after completing checkAnswer()")
+                    populateNextQuestion();
+
+
+                }    
+                function hideNextQuestion() {
+                    console.log("hideNextQuestion()")
+                    var nextQuestionButton = document.getElementById("next-question-button");
+                    if (nextQuestionButton) {
+                        nextQuestionButton.style.display = "none";
+                    } else {
+                        console.error("The next-question-button does not exist in the DOM");
+                    }
+                }
+
+                // function to hide the question and answer block and unhide the next question button
+                function hideQuestion() {
+                    console.log("hideQuestion()")
+                    var questionContainer = document.getElementById("question-container");
+                    var nextQuestionButton = document.getElementById("next-question-button");
+
+                    // Only hide the question container if there are more questions to display
+                    if (currentQuestionIndex < totalNumberOfQuestions) {
+                        questionContainer.style.display = "none";
+                        nextQuestionButton.style.display = "block";
+                    } else {
+                        // If there are no more questions, you might want to display results or a finish message
+                        // For example:
+                        // var resultsContainer = document.getElementById("results-container");
+                        // resultsContainer.style.display = "block";
+                    }
+                }
+
+                // Function to populate question type 1
+                function populateQuestion1() {
+                    console.log("populateQuestion1()")
+                    startTime = new Date().getTime(); // Reset start time for the next question
+                    var num1 = Math.floor(Math.random() * 10) + 1;
+                    var num2 = Math.floor(Math.random() * 10) + 1;
+                    correctAnswerValue = num1 + num2;
+                    console.log("correctAnswerValue: " + correctAnswerValue)
+                    console.log("num1: " + num1)
+                    console.log("num2: " + num2)
+                    // Generate two unique random incorrect answers
+                    var incorrectAnswer1 = generateUniqueRandom(correctAnswerValue, 20);
+                    var incorrectAnswer2 = generateUniqueRandom(correctAnswerValue, 20);
+
+                    // Ensure the second incorrect answer is unique
+                    while (incorrectAnswer2 === incorrectAnswer1 || incorrectAnswer2 === correctAnswerValue) {
+                        incorrectAnswer2 = generateUniqueRandom(correctAnswerValue, 20);
+                    }
+
+                    var answers = [correctAnswerValue, incorrectAnswer1, incorrectAnswer2];
+                    shuffleArray(answers);
+
+                    document.getElementById("question").innerHTML = `${num1} + ${num2} = ?`;
+                    for (var i = 1; i <= answers.length; i++) {
+                        (function (index) {
+                        var answerElement = document.getElementById("answer" + index);
+                        answerElement.innerHTML = answers[index - 1];
+                        answerElement.onclick = function() {
+                            checkAnswer(index); // Pass the index which is the number 1, 2, or 3
+                        };
+                    })(i);
+                    }
+                }
+
+                // Function to populate question type 2 -- generate a simple subtraction problem with two numbers between 1 and 10.
+                // the first number should be larger than the second number.
+                // gennerate a string of emoji pencils as long as the larger of the two numbers.
+                // ask the question in two ways, as a simple x - y = ? and as a word problem, If Sam has x pencils and gives y pencils to Hannah, how many pencils does Sam have left?
+                function populateQuestion2() {
+                    console.log("populateQuestion2()")
+                    startTime = new Date().getTime(); // Reset start time for the next question
+                    var num1, num2;
+                    
+                    // Ensure num1 is larger than num2
+                    do {
+                        num1 = Math.floor(Math.random() * 10) + 1;
+                        num2 = Math.floor(Math.random() * 10) + 1;
+                    } while (num1 <= num2);
+
+                    correctAnswerValue = num1 - num2;
+
+                    // Generate two unique random incorrect answers
+                    var incorrectAnswer1 = generateUniqueRandom(correctAnswerValue, 20);
+                    var incorrectAnswer2 = generateUniqueRandom(correctAnswerValue, 20);
+
+                    // Ensure the second incorrect answer is unique
+                    while (incorrectAnswer2 === incorrectAnswer1 || incorrectAnswer2 === correctAnswerValue) {
+                        incorrectAnswer2 = generateUniqueRandom(correctAnswerValue, 20);
+                    }
+                    // Clear the previous answers
+                    var answerElements = document.getElementsByClassName('answer');
+                    for (var i = 0; i < answerElements.length; i++) {
+                        answerElements[i].innerHTML = '';
+                    }
+                    var answers = [correctAnswerValue, incorrectAnswer1, incorrectAnswer2];
+                    console.log("correctAnswerValue: " + correctAnswerValue)
+                    shuffleArray(answers);
+
+                    // Generate pencil emojis
+                    var pencilEmojis = '✏️ '.repeat(num1);
+
+                    // Update the question text
+                    var numericalQuestion = `${num1} - ${num2} = ?`;
+                    var wordProblem = `If Sam has ${num1} pencils and gives ${num2} pencils to Hannah, how many pencils does Sam have left?`;
+
+                    document.getElementById("question").innerHTML = pencilEmojis + numericalQuestion + "<br><br>" + wordProblem + "<br><br>" ;
+                    
+                    // Set the answers in the DOM
+                    for (var i = 1; i <= answers.length; i++) {
+                    (function (index) {
+                        var answerElement = document.getElementById("answer" + index);
+                        answerElement.innerHTML = answers[index - 1];
+                        answerElement.onclick = function() {
+                            checkAnswer(index); // Pass the index which is the number 1, 2, or 3
+                        };
+                    })(i);
+                }
+
+
+                    var answers = document.getElementsByClassName('answer');
+                    for (var i = 0; i < answers.length; i++) {
+                        answers[i].classList.remove('selected', 'correct', 'incorrect');
+                        answers[i].style.pointerEvents = 'auto'; // Re-enable clicks
+                    }
+                }
+
+
+
+                // Function to populate the next question based on button click
+                function populateNextQuestion() {
+                    console.log("initial populateNextQuestion()")
+                    console.log("currentQuestionIndex: " + currentQuestionIndex)
+                    // Increment the question index and check if there are more questions
+                    if (currentQuestionIndex < totalNumberOfQuestions) {
+                        currentQuestionIndex++;
+                        // add a delay before populating the next question
+                        setTimeout(() => {
+                            document.getElementById("next-question-button").style.display = "none";
+                            var questionContainer = document.getElementById("question-container");
+                            questionContainer.style.display = "block";
+                        }, 1000);
+                        if (currentQuestionIndex === 2) {
+                            populateQuestion2();
+                        }
+                        // ... add more conditions here for additional questions
+                    }
+                }
+
+                // Initialize the quiz
+                window.onload = function() {
+                    
+                    var nextQuestionButton = document.getElementById("next-question-button");
+                    if (nextQuestionButton) {
+                        hideNextQuestion();
+                    } else {
+                        console.error("The next-question-button does not exist in the DOM");
+                    }
+                    console.log("calling initial populateQuestion1()")
+                    populateQuestion1();
+                };
+                
+
+
+                
+            </script>
+        </html>

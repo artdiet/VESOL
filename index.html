@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background-color: #F5D0A9;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        form {
+            text-align: center;
+            margin: 20px auto; /* Added margin: 0 auto; to center the form */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        input[type="number"] {
+            width: 50px;
+        }
+
+        button[type="submit"] {
+            display: block;
+            margin: 20px auto;
+        }
+    </style>
+    <title>3rd Grade Math Quiz</title>
+</head>
+<body>
+    <h1>Set up your math quiz</h1>
+    
+    <form id="quiz-setup-form">
+        <label><input type="radio" name="quiz-type" value="standard" checked> Standard Quiz</label>
+        <label><input type="radio" name="quiz-type" value="random"> Random Quiz</label>
+        <label><input type="radio" name="quiz-type" value="custom"> Custom Quiz</label>
+    
+        <div id="custom-options" style="display:none;">
+            <label>Basic Addition: <input type="number" name="1" min="0" max="10" value="0"></label>
+            <label>Basic Subtraction: <input type="number" name="2" min="0" max="10" value="0"></label>
+            <label>Skip Counting by 5s: <input type="number" name="3" min="0" max="10" value="0"></label>
+            <label>Counting Objects: <input type="number" name="4" min="0" max="10" value="0"></label>
+            <label>Basic Multiplication by 2: <input type="number" name="5" min="0" max="10" value="0"></label>
+            <label>Determining Half of a Number: <input type="number" name="6" min="0" max="10" value="0"></label>
+            <label>Number Line Place Value: <input type="number" name="7" min="0" max="10" value="0"></label>
+            <label>Value of Nickels: <input type="number" name="8" min="0" max="10" value="0"></label>
+            <label>Hours on a Digital Clock: <input type="number" name="9" min="0" max="10" value="0"></label>
+            <label>Shapes by Number of Sides: <input type="number" name="10" min="0" max="10" value="0"></label>
+            <label>Basic Graphs: <input type="number" name="11" min="0" max="10" value="0"></label>
+            <label>Basic Square Numbers: <input type="number" name="12" min="0" max="10" value="0"></label>
+            <label>Comparing Numbers: <input type="number" name="13" min="0" max="10" value="0"></label>
+        </div>
+    
+        <button type="submit">Start Quiz</button>
+    </form>
+
+    <script>
+        document.getElementById('quiz-setup-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            var formData = new FormData(event.target);
+            var quizType = formData.get('quiz-type');
+        
+            if (quizType === 'custom') {
+                // Generate a custom quiz string
+                var customQuizString = 'custom-quiz=';
+                for (let i = 1; i <= 13; i++) {
+                    let count = parseInt(formData.get('question-type-' + i), 10) || 0;
+                    customQuizString += (count > 0) ? `${i}-${count}-` : '';
+                }
+                // Remove trailing hyphen if present
+                customQuizString = customQuizString.replace(/-$/, '');
+                window.location.href = 'test2.html?data=' + encodeURIComponent(customQuizString);
+            } else {
+                // For standard or random quizzes, just pass the quiz type
+                window.location.href = 'test2.html?data=' + encodeURIComponent(quizType);
+            }
+        });
+        
+        document.getElementsByName('quiz-type').forEach(input => {
+            input.addEventListener('change', function() {
+                document.getElementById('custom-options').style.display = this.value === 'custom' ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
+<!-- END: Interactive Page -->

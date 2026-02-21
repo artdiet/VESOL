@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Line Example with Arrows</title>
+<style>
+  .number-line-container {
+    display: flex;
+    align-items: center;
+    margin: 20px;
+  }
+  .number-line {
+    display: flex;
+    justify-content: space-between;
+    flex-grow: 1; /* Make the number line grow to fill container */
+    position: relative;
+    padding: 10px;
+  }
+  .number {
+    width: 20px;
+    text-align: center;
+  }
+  .highlight {
+    color: red;
+    font-weight: bold;
+  }
+  .arrow {
+    font-size: 24px;
+    user-select: none;
+    padding: 0 10px;
+  }
+  /* Create left arrow */
+  .arrow-left::before {
+    content: '←';
+  }
+  /* Create right arrow */
+  .arrow-right::before {
+    content: '→';
+  }
+</style>
+</head>
+<body>
+
+<div class="number-line-container">
+  <div class="arrow arrow-left"></div>
+  <div id="numberLineContainer" class="number-line">
+    <!-- Number line will be generated here -->
+  </div>
+  <div class="arrow arrow-right"></div>
+</div>
+
+<script>
+  function generateNumberLine() {
+    const numberLineContainer = document.getElementById('numberLineContainer');
+    const randomHighlight = Math.floor(Math.random() * 8) + 2; // random number between 2 and 9
+
+    for (let i = 1; i <= 10; i++) {
+      const numberElement = document.createElement('div');
+      numberElement.classList.add('number');
+      if (i === 1 || i === 10 || i === randomHighlight) {
+        numberElement.classList.add('highlight');
+      }
+      numberElement.textContent = i;
+      numberLineContainer.appendChild(numberElement);
+    }
+
+    // Set the question text based on the random number chosen
+    const questionText = `Is ${randomHighlight} closer to 1, 10, or the same distance from both?`;
+    // Assuming you have an element with the id 'question' where you want to display the question
+    document.getElementById('question').textContent = questionText;
+  }
+
+  // Call the function to generate the number line when the window loads
+  window.onload = generateNumberLine;
+</script>
+
+<div id="question">
+  <!-- Question will be generated here -->
+</div>
+
+</body>
+</html>

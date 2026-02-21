@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            font-size: 2em;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        form {
+            text-align: center;
+            margin: 20px auto; /* Added margin: 0 auto; to center the form */
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        input[type="number"] {
+            width: 50px;
+        }
+
+        button[type="submit"] {
+            display: block;
+            margin: 20px auto;
+        }
+        <!--object box for counting cbjects in questions -- normlay hidden-->
+        .box {
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            text-align: center;
+            font-size: 12em;
+            color: #333;
+            border: 5px solid black; /* Add this line to include a border */
+            /* scale images in the box to 70px wide and 70px tall */
+            font-size: 70px;
+            /* add internal padding to the box */
+            padding: 20px;
+            /* add a margin to the box */
+            margin: 20px 0;
+            /* add a border radius to the box */
+            border-radius: 10px;
+            /* add a background color to the box */
+            background-color: #f9f9f9;
+            /* add a text align to the box */
+            text-align: center;
+            /* add a font size to the box */
+            /* allign the box in the center of the page */
+            margin: 0 auto;
+        }
+        /* add a style for the number line number characters within the box */
+        .box .number {
+            /* add a width to the number line number characters */
+            width: 70px;
+            /* add a text align to the number line number characters */
+            text-align: center;
+        }
+        /* add a style for .box .number for a circled number--overlay a circle on selected numbers. use the circle.png graphic */
+        .box .number.circle {
+            /* define the border as a dashed black line */   
+            border: 2px dashed black;
+            border-radius: 50%; /* Makes the border round */
+            width: 35px; /* Width of the circle */
+            height: 35px; /* Height of the circle, should be the same as width for a perfect circle */
+            display: inline-block; /* Allows width and height to be defined */
+            text-align: center; /* Centers text horizontally */
+            line-height: 30px; /* Centers text vertically, should be the same as height */
+            margin: 0 5px; /* Adds space between the circle and the text */
+
+        }
+
+        /* add a box graph style for a blank graph box which can be overlayed with a 6 row by 2 column grid of boxes */
+        .box.graph {
+            /* add a width to the box */
+            width: 100%;
+            /* add a height to the box */
+            height: 100%;
+            /* add a margin to the box */
+            margin: 0 auto;
+            /* add a border to the box */
+            border: 5px solid black;
+            /* add a padding to the box */
+            padding: 20px;
+            /* add a background color to the box */
+            background-color: #f9f9f9;
+            /* add a text align to the box */
+            text-align: center;
+            /* add a font size to the box */
+            font-size: 2em;
+            /* add a border radius to the box */
+            border-radius: 10px;
+        }
+
+
+        .question p {
+            margin-bottom: 20px;
+            /* indent the question box 100px off the left edge */
+            margin-left: 100px;
+            font-size: 1em;
+        }
+        /* add an optional small font size to the question */
+        .question p.small {
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+
+
+        .answers {
+            display: flex;
+            justify-content: space-around; /* This will space out the boxes evenly */
+            align-items: center; /* This ensures the boxes align vertically in the center */
+        }
+
+        .answer {
+            flex: 1 1 30%; /* This will give each box 30% of the space */
+            margin: 0 1%; /* This provides a small margin on the left and right */
+            padding: 20px;
+            height: 150px; /* You can adjust this as needed */
+            border: 1px solid #ccc;
+            display: flex; /* Use flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-size: 2em;
+            position: relative; /* Add this line to make the index letter element position relative */
+        }
+        .answer::after {
+            content: attr(data-index); /* Add this line to display the index letter */
+            /*make index position relative, below, to the .answer box*/
+            position: absolute; /* Add this line to make the index letter element position relative */
+            bottom: -45px; /* Adjust this value to position the index letter element */
+            left: 50%; /* Add this line to center the index letter element */
+            transform: translateX(-50%); /* Add this line to center the index letter element */
+            font-size: .4em; /* Adjust this value to change the font size of the index letter */
+            display: block; /* Add this line to make the index letter element a block element */
+            margin-top: 10px; /* Add this line to create space between the answer box and the index letter */
+            text-align: center; /* Add this line to center the index letter horizontally */
+        }
+
+        .answer:hover {
+            transform: scale(1.05);
+            /* glow effect on hover */
+            box-shadow: 0 0 10px #2e8b57;
+        }
+
+        /* add a style for clicked answer */
+        .answer:active {
+            transform: scale(0.95);
+            /* invert colors on click */
+            background-color: #2e8b57;
+            color: #f9f9f9;
+            
+        }
+        /* add a .border class to the clicked answer */
+        .answer.border {
+            border: 5px solid #2e8b57;
+        }
+
+        /* add an answer style for string answers */
+        .answer.string {
+            flex: 1 1 30%; /* This will give each box 30% of the space */
+            margin: 0 1%; /* This provides a small margin on the left and right */
+            padding: 20px;
+            height: 150px; /* You can adjust this as needed */
+            border: 1px solid #ccc;
+            display: flex; /* Use flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-size: 1em;
+            position: relative; /* Add this line to make the index letter element position relative */
+        }
+        
+
+        .correct-answer {
+            background-color: #cfc;
+            border-color: #2e8b57;
+        }
+        .incorrect-answer {
+            background-color: #fcc;
+            border-color: #dc143c;
+        }
+        #feedback {
+            display: none;
+            margin: 20px 0;
+            padding: 20px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+            text-align: center;
+            font-size: 1.5em;
+            color: #333;
+        }
+        .underline {
+            text-decoration: underline;
+            text-decoration-style: solid;
+            text-decoration-thickness: 2px;
+        }
+        .correctReference {
+            color: #2e8b57;
+        }
+        .incorrectReference {
+            color: #dc143c;
+        }
+        .image {
+            display: block;
+            margin: 0 auto;
+            max-width: 90%;
+        }
+        /* add a style for non scaled images */
+        .image.noscale {
+            max-width: none;
+        }
+        /* add a style decorator for the number line images with no left/right margin */
+        .image.numberline {
+            margin: 0;
+        }
+
+        /* add a style for text-decoration putting a cicrle around the text */
+        .circle {
+            /* define the border as a dashed black line */   
+            border: 2px dashed black;
+            border-radius: 50%; /* Makes the border round */
+            width: 30px; /* Width of the circle */
+            height: 30px; /* Height of the circle, should be the same as width for a perfect circle */
+            display: inline-block; /* Allows width and height to be defined */
+            text-align: center; /* Centers text horizontally */
+            line-height: 30px; /* Centers text vertically, should be the same as height */
+            margin: 0 5px; /* Adds space between the circle and the text */
+        }
+
+        .number-line-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            border: 5px solid black;
+            width: 100%; /* Set to the width of the container to stretch the number line */
+            /* add internal padding to the box */
+            padding: 20px;
+        }
+
+        .number-line-image {
+            width: 100%; /* Stretch to fill the container */
+            height: auto; /* Maintain aspect ratio */
+        }
+
+        .number-boxes {
+            display: flex;
+            justify-content: space-between; /* This will spread the numbers evenly across the container */
+            align-items: center; /* Align items vertically */
+            width: 100%; /* Set to the width of the container */
+        }
+
+        .box .number {
+            flex: 1; /* This will allow each number to fill the space evenly */
+            text-align: center;
+            /* Remove the fixed width to allow the numbers to flex */
+            /* add more margin to the number line numbers relative to the number line container, make the margin 30px */
+            margin: 0 45px;
+        }
+        #fixed-footer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-between; /* Align children to the sides */
+            align-items: center;
+            padding: 10px;
+        }
+
+        #progress-container {
+            width: 80%; /* Full width minus button width and padding */
+            background-color: #eee;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: #4caf50;
+            transition: width 0.5s;
+        }
+
+        .home {
+            text-decoration: none;
+            padding: 5px 10px; /* Smaller padding for a smaller button */
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            color: #333;
+            font-size: 0.8em; /* Smaller font size for a smaller button */
+            transition: background-color 0.3s;
+            margin-right: 10px; /* Ensure some space from the right edge */
+        }
+
+        .home:hover {
+            background-color: #e0e0e0;
+        }
+
+        
+
+            </style>
+        </head>
+        <body>
+            <div id="quiz-setup" style="display:none;">
+                <h1>Set up your math quiz</h1>
+                
+                <form id="quiz-setup-form">
+                    <label><input type="radio" name="quiz-type" value="standard" checked> Standard Quiz</label>
+                    <label><input type="radio" name="quiz-type" value="random"> Random Quiz</label>
+                    <label><input type="radio" name="quiz-type" value="custom"> Custom Quiz</label>
+                
+                    <div id="custom-options" style="display:none;">
+                        <label>Basic Addition: <input type="number" name="1" min="0" max="10" value="0"></label>
+                        <label>Basic Subtraction: <input type="number" name="2" min="0" max="10" value="0"></label>
+                        <label>Skip Counting by 5s: <input type="number" name="3" min="0" max="10" value="0"></label>
+                        <label>Counting Objects: <input type="number" name="4" min="0" max="10" value="0"></label>
+                        <label>Basic Multiplication by 2: <input type="number" name="5" min="0" max="10" value="0"></label>
+                        <label>Determining Half of a Number: <input type="number" name="6" min="0" max="10" value="0"></label>
+                        <label>Number Line Place Value: <input type="number" name="7" min="0" max="10" value="0"></label>
+                        <label>Value of Nickels: <input type="number" name="8" min="0" max="10" value="0"></label>
+                        <label>Hours on a Digital Clock: <input type="number" name="9" min="0" max="10" value="0"></label>
+                        <label>Shapes by Number of Sides: <input type="number" name="10" min="0" max="10" value="0"></label>
+                        <label>Basic Graphs: <input type="number" name="11" min="0" max="10" value="0"></label>
+                        <label>Basic Square Numbers: <input type="number" name="12" min="0" max="10" value="0"></label>
+                        <label>Comparing Numbers: <input type="number" name="13" min="0" max="10" value="0"></label>
+                    </div>
+                    <div id="cusotom-addition-options">
+                        <label>Modified Addition (objects): <input type="checkbox" name="modified-addition" value="modified-addition" unchecked></label>
+                    </div>
+                    <button type="submit">Start Quiz</button>
+                </form>
+                <!--add an image monty.png-->
+                <img src="pictures/monty.png" alt="Monty" class="image">
+                <div class="fixed-footer" style="font-size: 0.5em;">
+                    Disclaimer:
+                    
+                    The content provided on this website is intended for educational purposes only. While we strive to ensure the information is accurate and up-to-date, we make no representations or warranties of any kind, express or implied, about the completeness, accuracy, reliability, suitability, or availability with respect to the website or the information, products, services, or related graphics contained on the website for any purpose.
+
+                    Any reliance you place on such information is therefore strictly at your own risk. In no event will we be liable for any loss or damage including without limitation, indirect or consequential loss or damage, or any loss or damage whatsoever arising from loss of data or profits arising out of, or in connection with, the use of this website.
+
+                    This website may contain links to external websites that are not provided or maintained by or in any way affiliated with us. Please note that we do not guarantee the accuracy, relevance, timeliness, or completeness of any information on these external websites.
+
+                    The educational materials provided are for free and should be used as a guide only. This site does not substitute for professional advice or a learning institution. The author does not assume any responsibility or liability for any loss or damage incurred as a result of the use of any information contained on this website or through the use of any information obtained from this website.
+                </div>
+            </div>
+            <div class="container" id="container">
+                <div class="number-line-container" id="number-line-container">
+                    <!-- Number line image -->
+                    <img src="pictures/raw_numberLine.png" alt="Number Line" class="number-line-image">
+                    <!-- Number boxes -->
+                    <div class="number-boxes">
+                        <!-- Number boxes will be generated by JavaScript here -->
+                    </div>
+                </div>
+                <div id="graph-container" style="position: relative; width: 500px; height: 300px;">
+                    <img src="pictures/blankGraph.png" alt="Blank Graph" style="width: 100%; height: 100%;">
+                        <!-- Grid items will be added here -->
+                        </div>
+                    </div>
+                </div>
+                <!--add a division with a box for building the quiz--> 
+                <div class="box" id="box"></div>
+                <!--add a division with a question for building the quiz-->
+                <div class="question">
+                    <p id="question"></p>
+                
+                <div id="question-container">
+                    <!-- Question will be generated by JavaScript here -->
+                </div>
+
+            
+                <!--add the answer boxes, three across, with id = 'answer1', 'answer2', 'answer3'-->
+                <!--include onclick functionality, return an index, 0,1,2-->
+                <div class="answers">
+                    <div class="answer" id="answer1" onclick="checkAnswer(1)"></div>
+                    <div class="answer" id="answer2" onclick="checkAnswer(2)"></div>
+                    <div class="answer" id="answer3" onclick="checkAnswer(3)"></div>
+                                
+                                
+                                
+            </div>
+            <div id="feedback"></div>
+
+            <div id="fixed-footer">
+                <!-- Progress Bar -->
+                <div id="progress-container">
+                    <div id="progress-bar"></div>
+                </div>
+                <!-- Return to Home Page Button -->
+                <a id="home-button" class="home" onclick="quizSetupForm()">Return to Home Page</a>
+            </div>
+
+        </body>
+            <script>
+                // define global variables
+
+                let questionNumber = 1;
+                let correctAnswers = 0;
+                let incorrectAnswers = 0;
+                let averageTime = 0;
+                let startTime = 0;
+                let endTime = 0;
+                let totalAnswerTime = 0;
+                let answerTime = 0;
+                // define an 25 random array of question types 1-11
+                let questionTypes = [1,2,3,4,5,6,7,8,9,10,11,12,13];
+                console.log("questionTypes = " + questionTypes);
+                // log the data type of questionTypes
+                console.log("questionTypes data type = " + typeof questionTypes);
+
+                // build a questions types map to map the question types to the question type string descriptions
+                let questionTypesMap = new Map();
+                questionTypesMap.set(1, "Basic Addition");
+                questionTypesMap.set(2, "Basic Subtraction");
+                questionTypesMap.set(3, "Skip Counting by 5s");
+                questionTypesMap.set(4, "Counting Objects");
+                questionTypesMap.set(5, "Basic Multiplication by 2");
+                questionTypesMap.set(6, "Determining Half of a Number");
+                questionTypesMap.set(7, "Number Line Place Value");
+                questionTypesMap.set(8, "Value of Nickels");
+                questionTypesMap.set(9, "Hours on a Digital Clock");
+                questionTypesMap.set(10, "shapes by number of sides");
+                // question type 11, basic graphs
+                questionTypesMap.set(11, "Basic Graphs");
+                // question type 12, basic square numbers
+                questionTypesMap.set(12, "Basic Square Numbers");
+                // question type 13, comparing numbers
+                questionTypesMap.set(13, "Comparing Numbers");
+
+                    
+                console.log("questionTypes = " + questionTypes);
+
+
+                console.log("questionTypes = " + questionTypes);
+                // define a variable to store the questionTypes index as 0
+                let questionTypeIndex = 1;
+                // define questions correct array
+                let questionsCorrect = [];
+                // define correct answer variable
+                let correctAnswer = 0;
+                // define correct answer string variable
+                let correctAnswerString = "";
+                // calculate totalQuestions based on QuestionTypes array length
+                let totalQuestions = questionTypes.length;
+
+                // define a variable to store a string as the question type
+                let questionType = "";
+
+                let timeoutHandle; // Define a variable to keep track of the timeout
+
+                // define time to answer each question array
+                let timeToAnswer = [];
+
+                // define a variable answerType as a string
+                let answerType = "";
+
+                // modified addition variable
+                let isModifiedAddition = false;
+
+                // function to generate an array of random question types
+                function generateQuestionTypes(targetQuestions) {
+                    // generate an array of random question types
+                    let questionTypesLocal = [];
+                    for (let i = 0; i < targetQuestions; i++) {
+                        questionTypesLocal.push(Math.floor(Math.random() * 11) + 1);
+                    }
+                    console.log("questionTypes = " + questionTypes);
+                    return questionTypesLocal;
+                }
+                // function to clear out the answers
+                function clearAnswers() {
+                    var answerElements = document.getElementsByClassName("answer");
+                    for (var i = 0; i < answerElements.length; i++) {
+                        answerElements[i].innerHTML = ""; // Clear the answer text
+                    }
+                }
+
+                function updateProgressBar() {
+                    var progressBar = document.getElementById('progress-bar');
+                    var width = (questionTypeIndex / totalQuestions) * 100;
+                    progressBar.style.width = width + '%';
+                }
+
+                // function to populate question type 1, basic addition
+                function populateQuestionType1() {
+                    // generate random numbers
+                    let number1 = Math.floor(Math.random() * 10) + 1;
+                    let number2 = Math.floor(Math.random() * 10) + 1;
+                    // calculate answer
+                    let answer = number1 + number2;
+                    // set the answertype to integer
+                    answerType = "integer";
+                    console.log("populateQuestionType1: answerType = " + answerType);
+                    // if the modified addition flag is set to true, generate an emoji string for the addition problem in the box
+                    if (isModifiedAddition) {
+                        // generate a string of pencil, cap, or scarf emojis for number1 and number2
+                        let objectString1 = "";
+                        let objectString2 = "";
+                        // select a randome emoji type
+                        let emojiTypes = ["✏️", "🧢", "🧣"];
+                        let emojiType = emojiTypes[Math.floor(Math.random() * 3)];
+                        // generate a string of of "number1*emojiTyps + number2*emojiType = ?"
+                        for (let i = 0; i < number1; i++) {
+                            objectString1 += emojiType;
+                        }
+                        for (let i = 0; i < number2; i++) {
+                            objectString2 += emojiType;
+                        }
+                        // create the question string
+                        let objectString = objectString1 + " + " + objectString2 + " = ?";
+                        // unhide the box
+                        document.getElementById("box").style.display = "block";
+                        // add internal padding to the box
+                        document.getElementById("box").style.padding = "20px";
+                        // put the object string in the box
+                        document.getElementById("box").innerHTML = objectString;
+                        // make the box font smaller for smaller screens
+                        if (window.innerWidth < 500) {
+                            document.getElementById("box").style.fontSize = "1em";
+                            // make internal padding smaller for smaller screens
+                            document.getElementById("box").style.padding = "10px";
+                            // make the box screen width smaller for smaller screens
+                            document.getElementById("box").style.width = "80%";
+                        }
+
+                    }
+                    // populate question
+                    document.getElementById("question").innerHTML = number1 + " + " + number2 + " = ?";
+                    // populate answers
+                    // generate two random numbers between 1 and 10 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // store correct answer in variable
+                    correctAnswer = answer;
+
+
+                    
+                }
+
+                // function to populate question type 2, basic subtraction
+                function populateQuestionType2() {
+                    // generate random numbers
+                    let number1 = Math.floor(Math.random() * 10) + 1;
+                    // generate a second number between 0 and number1
+                    let number2 = Math.floor(Math.random() * number1) + 1;
+
+                    // calculate answer
+                    let answer = number1 - number2;
+                    // set answer type to integer
+                    answerType = "integer";
+                    // develop a string of pincil emojis to represent the larger number, if over 5 pencils, use a new line for pencils 6-10
+                    let pencilString = "";
+                    if (number1 <= 5) {
+                        for (let i = 0; i < number1; i++) {
+                            pencilString += "✏️";
+                        }
+                    } else {
+                        for (let i = 0; i < 5; i++) {
+                            pencilString += "✏️";
+                        }
+                        pencilString += "<br>";
+                        for (let i = 0; i < number1 - 5; i++) {
+                            pencilString += "✏️";
+                        }
+                    }
+                    
+                    
+
+                    // develop a word problem " Same has x pencils. He gives y pencils to Hannah. How many pencils does Sam have left?"
+                    let wordProblem = "Sam has " + number1 + " pencils. He gives " + number2 + " pencils to Hannah. How many pencils does Sam have left?";
+                    // check for singular or plural pencils
+                    if (number1 == 1) {
+                        wordProblem = "Sam has " + number1+ " pencil. He gives " + number2 + " pencils to Hannah. How many pencils does Sam have left?";
+                    }
+                    if (number2 == 1) {
+                        wordProblem = "Sam has " + number1 + " pencils. He gives " + number2 + " pencil to Hannah. How many pencils does Sam have left?";
+                    }
+                    // Show the box with pencils show the border of the box, increase the font size
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.fontSize = "2em";
+                    // add internal padding to the box
+                    document.getElementById("box").style.padding = "20px";
+
+                    // put the pencil string in the box
+                    document.getElementById("box").innerHTML = pencilString;
+
+                    // make the pencil box font smaller for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("box").style.fontSize = "1em";
+                    }
+                    
+                    // populate word poblem, and and simple equation, with a new line between each
+                    document.getElementById("question").innerHTML =  wordProblem + "<br>" + number1 + " - " + number2 + " = ?";
+                    // make the word problem font smaller for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("question").style.fontSize = "1em";
+                    }
+                    // populate answers
+                    // generate two random numbers between 1 and 10 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // store correct answer variable
+                    correctAnswer = answer;
+                    // listen for click on answer
+
+                }
+                
+                // function to populate question type 3, skip counting by 5s. The students are presented with an array of 5, 10, 15, 20 with one blank number.
+                // The students pick from three choices of multiples of 5 from 5 to 20 to fill in the blank in the same answer format of quetions 1 and 2.
+                function populateQuestionType3() {
+                    // generate an array of 5, 10, 15, and 20
+                    let numberArray = [5, 10, 15, 20];
+                    // generate a random number between 0 and 3 to determine which number to remove from the array
+                    let numberToRemove = Math.floor(Math.random() * 4);
+                    // record the number to remove as the answer
+                    let answer = numberArray[numberToRemove];
+                    // set answer type to integer
+                    answerType = "integer";
+                    // generate a string of the numbers in the array with a blank for the answer with commas and a space between each number
+                    let numberString = "";
+                    for (let i = 0; i < numberArray.length; i++) {
+                        if (i == numberToRemove) {
+                            numberString += "___, ";
+                        } else {
+                            numberString += numberArray[i] + ", ";
+                        }
+                    }
+
+                    // populate question with the number string followed by a line break and the question "What number is missing?"
+                    document.getElementById("question").innerHTML = numberString + "<br>What number is missing?"; 
+
+                    // generate two random multiples of 5 between 5 and 20 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 4) * 5 + 5;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 4) * 5 + 5;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 4) * 5 + 5;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 4) * 5 + 5;
+                    }  
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // store correct answer variable
+                    correctAnswer = answer;
+
+                    
+
+                }
+
+                // function to populate question type 4 counting objects. Students are presented with a box of objects and asked to count the objects and select the correct answer.
+                function populateQuestionType4() {
+                    // generate a random number between 2 and 10 as the number of objects
+                    let hats= Math.floor(Math.random() * 9) + 2; // This should be the first line in the function
+                    // generate a array for the answers
+
+                    let answers = [];
+                    // add correct answer to the array
+                    answers.push(hats);
+                    // generate two random numbers between 1 and 10 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == hats) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    while (incorrectAnswer2 == hats || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    }  
+                    // add incorrect answers to the array
+                    answers.push(incorrectAnswer1);
+                    answers.push(incorrectAnswer2);
+                    // shuffle the answers array
+                    answers.sort(function(a, b){return 0.5 - Math.random()});
+
+                    // set answer type to integer
+                    answerType = "integer";
+
+
+                    // Assign answers to the boxes
+                    document.getElementById("answer1").innerHTML = answers[0];
+                    document.getElementById("answer2").innerHTML = answers[1];
+                    document.getElementById("answer3").innerHTML = answers[2];
+
+                    // show the box html element with a thick black border and internal padding
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.padding = "20px";
+                    // make the box wide enough to hold the hats with padding. Anything over 5 hats should use the max size
+                    if (hats <= 5) {
+                        document.getElementById("box").style.width = (hats * 160 + 40) + "px";
+                    } else {
+                        document.getElementById("box").style.width = "900px";
+                    }
+                    // adjust the box for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("box").style.width = "100%";
+                    }
+
+                    // make the box tall enough to hold 2 rows of hats with padding
+                    document.getElementById("box").style.height = "250px";
+                    // center the box
+                    document.getElementById("box").style.margin = "0 auto";
+
+                    // generate an grid of hats from the pictures/hat.png file with 5 on the bottom row and elements 6 to 10 on the top row. Center both rows in the box
+                    let hatStringBottom = "";
+                    let hatStringTop = "";
+
+                    
+
+                    // generate a string of hat images
+                    for (let i = 0; i < hats; i++) {
+                        if (i < 5) {
+                            hatStringBottom += "<img src='pictures/hat.png' alt='Hat' class='image'>";
+                        } else {
+                            hatStringTop += "<img src='pictures/hat.png' alt='Hat' class='image'>";
+                        }
+                    }
+                    
+                    // generate a string of billed cap emojis for use on smaller screens
+                    let hatStringBottomEmoji = "";
+                    let hatStringTopEmoji = "";
+                    for (let i = 0; i < hats; i++) {
+                        if (i < 5) {
+                            hatStringBottomEmoji += "🧢";
+                        } else {
+                            hatStringTopEmoji += "🧢";
+                        }
+                    }
+
+                    // put the hat strings in the box, with the top string first and then a new row for the bottom string. Center both strings in the box only for larger screens
+                    if (window.width > 500) {
+                        document.getElementById("box").innerHTML = "<div style='display: flex; justify-content: center;'>" + hatStringTop + "</div><div style='display: flex; justify-content: center;'>" + hatStringBottom + "</div>";
+                    } else {
+                        // make the box sreen width
+                        document.getElementById("box").style.width = "100%";
+                        document.getElementById("box").innerHTML = "<div style='display: flex; justify-content: center;'>" + hatStringTopEmoji + "</div><div style='display: flex; justify-content: center;'>" + hatStringBottomEmoji + "</div>";
+                        // use a smaller font size for the hat emojis
+                        document.getElementById("box").style.fontSize = "2em";
+                        // center the hat emojis in the box
+                        document.getElementById("box").style.textAlign = "center";
+                    }
+
+
+
+                    // populate question with the number of objects and the question "How many hats are there?"
+                    document.getElementById("question").innerHTML = "How many hats are there?";
+
+                        // record the number of objects as the correct answer
+
+
+                    // store the correct answer variable for the check answer function
+                    correctAnswer = hats;
+
+
+                    // call the check answer function when an answer is clicked
+                    }
+
+                
+
+                // function to populate question type 5, basic multiplication by 2
+                function populateQuestionType5() {
+                    // generate a random number from 1 to 6
+                    let number1 = Math.floor(Math.random() * 6) + 1;
+                    // calculate answer
+                    let answer = number1 * 2;
+
+                    // set the answer type to integer
+                    answerType = "integer";
+
+                    // populate question with a blank with a ? mark in it
+                    document.getElementById("question").innerHTML = number1 + " x 2 = ?";
+                    // populate answers
+                    // generate two random numbers between 1 and 14 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 14) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 14) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 14) + 1;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 14) + 1;
+                    }
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // store correct answer variable
+                    correctAnswer = answer;
+                    // call the check answer function when an answer is clicked
+
+                }
+
+                // function to populate question type 6, determinining half of a number
+                function populateQuestionType6() {
+                    // generate a random even number from 2 to 12
+                    let number1 = Math.floor(Math.random() * 6) * 2 + 2;
+                    // calculate answer
+                    let answer = number1 / 2;
+
+                    // set answer type to integer
+                    answerType = "integer";
+
+                    // scale the white and dark ducks to 70px wide and 70px tall
+                    document.getElementById("box").style.fontSize = "70px";
+
+
+                    // populate an array of number1 ducks with half of the array having white ducks pictures/whiteDuck.png and half the ducks being dark darkDuck.png
+                    // alternate the white and dark ducks
+
+                    let duckString = "";
+                    for (let i = 0; i < number1; i++) {
+                        if (i % 2 == 0) {
+                            duckString += "<img src='pictures/whiteDuck.png' alt='White Duck' class='image'>";
+                        } else {
+                            duckString += "<img src='pictures/darkDuck.png' alt='Dark Duck' class='image'>";
+                        }
+                    }
+
+                   // make duck string into two rows of ducks using the .image class alternate white and dark ducks in each row
+                   let duckStringTop = "";
+                    let duckStringBottom = "";
+                    //start the top row with a white duck
+                    duckStringTop += "<img src='pictures/whiteDuck.png' alt='White Duck' class='image'>";
+                    // start the bottom row with a dark duck
+                    duckStringBottom += "<img src='pictures/darkDuck.png' alt='Dark Duck' class='image'>";
+                    // add the rest of the ducks to the top and bottom rows
+                    for (let i = 1; i < number1 / 2; i++) {
+                        if (i % 2 == 0) {
+                            duckStringTop += "<img src='pictures/whiteDuck.png' alt='White Duck' class='image'>";
+                        } else {
+                            duckStringTop += "<img src='pictures/darkDuck.png' alt='Dark Duck' class='image'>";
+                        }
+                        if (i % 2 == 0) {
+                            duckStringBottom += "<img src='pictures/darkDuck.png' alt='Dark Duck' class='image'>";
+                        } else {
+                            duckStringBottom += "<img src='pictures/whiteDuck.png' alt='White Duck' class='image'>";
+                        }
+                    }
+                    console.log(duckStringTop);
+                    console.log(duckStringBottom);
+
+                    // activate the box
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.padding = "20px";
+                    // make the box wide enough to hold 6 ducks with padding. the ducks are not 70 px wide, but the box needs to be wide enough to hold 6 ducks with padding
+                    document.getElementById("box").style.width = (number1 * 70 + 40) + "px";
+                    // make the box tall enough to hold 2 rows of ducks with padding. The ducks are not 70 px tall, but the box needs to be tall enough to hold 2 rows of ducks with padding
+                    document.getElementById("box").style.height = "150px";
+                    // center the box in the container
+                    document.getElementById("box").style.margin = "0 auto";
+
+                    // scale the ducks to 100px wide and 100px tall
+                    document.getElementById("box").style.fontSize = "70px";
+
+                    // put the duck strings in the box, with the top string first and then a new row for the bottom string. Center both strings in the box
+                    document.getElementById("box").innerHTML = "<div style='display: flex; justify-content: center;'>" + duckStringTop + "</div><div style='display: flex; justify-content: center;'>" + duckStringBottom + "</div>";
+
+                    // adjust the box width for smaller screens, scale all contents to fit the screen
+                    if (window.innerWidth < 500) {
+                        document.getElementById("box").style.width = "100%";
+                        document.getElementById("box").style.fontSize = "2em";
+                        document.getElementById("box").style.textAlign = "center";
+                        // scale the ducks to 40px wide and 40px tall
+                        document.getElementById("box").style.fontSize = "40px";
+                        // make the box padding minimal
+                        document.getElementById("box").style.padding = "0px";
+                    }
+
+                    
+                    // add a question "Half the Ducks are white." new line "How many ducks are white?" in smaller font using the .small class
+                    document.getElementById("question").innerHTML = "Half the ducks are white.<br>How many ducks are white?";
+                    // format the question in smaller font using the .small class
+                    document.getElementById("question").className = "small";
+
+                    // adjuset the question for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("question").style.fontSize = "1em";
+                        // smaller indent for smaller screens
+                        document.getElementById("question").style.textIndent = "0px";
+                    }
+
+                    
+
+
+
+
+                    // populate answers
+                    // generate two random numbers between 1 and 10 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 10) + 1;
+                    }
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // store correct answer variable
+                    correctAnswer = answer;
+                    // call the check answer function when an answer is clicked
+                }
+                
+                // function to populate question type 7, a number line with 1 through 10.
+                // The student is given a number and asked if it is closer to 1 or 10 or both the same.
+
+                function populateQuestionType7() {
+                    // generate a random number from 2 to 9
+                    let number1 = Math.floor(Math.random() * 8) + 2;
+
+
+                    // unhide the container
+                    document.getElementById("container").style.display = "block";
+
+
+
+                    // generate 10 text boxes with numbers 1 through 10 in them
+                    // use the .circle class for 1, 10, and number1
+
+                    // generate the numberline array
+                    let numberLineArray = [];
+                    //generate the number 1 using the .circle class
+                    numberLineArray.push("<div class='number circle'>1</div>");
+                    // generate numbers 2 through 9, using the .cicle class for the number at number1
+                    for (let i = 2; i < 10; i++) {
+                        if (i == number1) {
+                            numberLineArray.push("<div class='number circle'>" + i + "</div>");
+                        } else {
+                            numberLineArray.push("<div class='number'>" + i + "</div>");
+                        }
+                    }
+                    // generate the number 10 using the .circle class
+                    numberLineArray.push("<div class='number circle'>10</div>");
+                    
+                    // unhide the number line container
+                    document.getElementById("number-line-container").style.display = "block";
+
+                    // adjust the number line container for smaller screens, remove the margin and padding
+                    if (window.innerWidth < 500) {
+                        document.getElementById("number-line-container").style.margin = "0px";
+                        document.getElementById("number-line-container").style.padding = "0px";
+                    }
+                    
+                    // put the numberline image and numberLineArray in the number line container
+                    document.getElementById("number-line-container").innerHTML = "<img src='pictures/raw_numberLine.png' alt='Number Line' class='number-line-image'><div class='number-boxes'>" + numberLineArray.join("") + "</div>";
+
+                    // ask a question "is number1 closer to 1, 10, or the same distance from both?"
+                    document.getElementById("question").innerHTML = "Is " + number1 + " closer to 1, 10, or the same distance from both?";
+
+                    // populate answers
+                    // generate answers: 1, 10, and same
+                    let answers = ["1", "10", "same"];
+
+                    // set answer type to string
+                    answerType = "string";
+
+                    // calculate the correct answer
+                    correctAnswerString = "";
+                    if (number1 < 5) {
+                        correctAnswerString = "1";
+                    } else if (number1 > 6) {
+                        correctAnswerString = "10";
+                    } else {
+                        correctAnswerString = "same";
+                    }
+                    console.log("correctAnswerString: " + correctAnswerString);
+                    // populate answers into html
+                    document.getElementById("answer1").innerHTML = answers[0];
+                    document.getElementById("answer2").innerHTML = answers[1];
+                    document.getElementById("answer3").innerHTML = answers[2];
+
+
+
+
+                    
+
+
+
+
+                }
+                
+
+                // function to populate question type 8, nickles
+                function populateQuestionType8() {
+                    // generate a random number from 1 to 5
+                    let number1 = Math.floor(Math.random() * 5) + 1;
+                    // calculate total value
+                    let totalValue = number1 * 5;
+                    // set the answer type to string
+                    answerType = "string";
+                    // convert number1 into a word
+                    let number1String = "";
+                    if (number1 == 1) {
+                        number1String = "one";
+                    } else if (number1 == 2) {
+                        number1String = "two";
+                    } else if (number1 == 3) {
+                        number1String = "three";
+                    } else if (number1 == 4) {
+                        number1String = "four";
+                    } else if (number1 == 5) {
+                        number1String = "five";
+                    }
+
+                    // populate the question as "How much are number1string nickles altogether?"
+                    document.getElementById("question").innerHTML = "How much are " + number1String + " nickels altogether?";
+                    // correct to "How much is one nickel?" for number1 = 1
+                    if (number1 == 1) {
+                        document.getElementById("question").innerHTML = "How much is one nickel?";
+                    }
+
+                    // generate two multiples of 5 between 5 and 35 as incorrect answers
+                    let incorrectAnswer1 = Math.floor(Math.random() * 7) * 5 + 5;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 7) * 5 + 5;
+
+
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == totalValue) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 7) * 5 + 5;
+                    }
+                    while (incorrectAnswer2 == totalValue || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 7) * 5 + 5;
+                    }
+
+                    // convert total value and incorrect answers into words, "x cents"
+                    let totalValueString = "";
+                    if (totalValue == 5) {
+                        totalValueString = "five cents";
+                    } else if (totalValue == 10) {
+                        totalValueString = "ten cents";
+                    } else if (totalValue == 15) {
+                        totalValueString = "fifteen cents";
+                    } else if (totalValue == 20) {
+                        totalValueString = "twenty cents";
+                    } else if (totalValue == 25) {
+                        totalValueString = "twenty-five cents";
+                    } else if (totalValue == 30) {
+                        totalValueString = "thirty cents";
+                    } else if (totalValue == 35) {
+                        totalValueString = "thirty-five cents";
+                    }
+                    let incorrectAnswer1String = "";
+                    if (incorrectAnswer1 == 5) {
+                        incorrectAnswer1String = "five cents";
+                    } else if (incorrectAnswer1 == 10) {
+                        incorrectAnswer1String = "ten cents";
+                    } else if (incorrectAnswer1 == 15) {
+                        incorrectAnswer1String = "fifteen cents";
+                    } else if (incorrectAnswer1 == 20) {
+                        incorrectAnswer1String = "twenty cents";
+                    } else if (incorrectAnswer1 == 25) {
+                        incorrectAnswer1String = "twenty-five cents";
+                    } else if (incorrectAnswer1 == 30) {
+                        incorrectAnswer1String = "thirty cents";
+                    } else if (incorrectAnswer1 == 35) {
+                        incorrectAnswer1String = "thirty-five cents";
+                    }
+                    let incorrectAnswer2String = "";
+                    if (incorrectAnswer2 == 5) {
+                        incorrectAnswer2String = "five cents";
+                    } else if (incorrectAnswer2 == 10) {
+                        incorrectAnswer2String = "ten cents";
+                    } else if (incorrectAnswer2 == 15) {
+                        incorrectAnswer2String = "fifteen cents";
+                    } else if (incorrectAnswer2 == 20) {
+                        incorrectAnswer2String = "twenty cents";
+                    } else if (incorrectAnswer2 == 25) {
+                        incorrectAnswer2String = "twenty-five cents";
+                    } else if (incorrectAnswer2 == 30) {
+                        incorrectAnswer2String = "thirty cents";
+                    } else if (incorrectAnswer2 == 35) {
+                        incorrectAnswer2String = "thirty-five cents";
+                    }
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+
+                    // populate answers into html
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = totalValueString;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1String;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2String;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1String;
+                        document.getElementById("answer2").innerHTML = totalValueString;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2String;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1String;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2String;
+                        document.getElementById("answer3").innerHTML = totalValueString;
+                    }
+
+                    // set the answer font size to 1em
+                    document.getElementById("answer1").style.fontSize = ".5em";
+                    document.getElementById("answer2").style.fontSize = ".5em";
+                    document.getElementById("answer3").style.fontSize = ".5em";
+
+
+
+
+
+                    // make an array of nickel graphics representing the amount of nickels using the graphic pictures/nickel.png
+                    // the array should be horizontal
+                    let nickelArray = [];
+                    for (let i = 0; i < number1; i++) {
+                        nickelArray.push("<img src='pictures/nickel.png' alt='Nickel' class='image'>");
+                    }
+                    // format the nickel array into a horizontal array
+
+
+                    // put the nickel array in the box horizontally
+                    document.getElementById("box").innerHTML = "<div style='display: flex; justify-content: center;'>" + nickelArray.join("") + "</div>";
+                    // activate the box
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.padding = "20px";
+                    // make the box wide enough to hold 5 nickels with padding
+                    document.getElementById("box").style.width = (number1 * 120 + 40) + "px";
+                    // make the box tall enough to hold 1 row of nickels with padding
+                    document.getElementById("box").style.height = "150px";
+                    // center the box
+                    document.getElementById("box").style.margin = "0 auto";
+
+                    // record the correct answer
+                    correctAnswerString = totalValueString;
+
+
+
+                }
+                
+                // function to populate question type 9, digital time whole hours
+                function populateQuestionType9() {
+                    // generate a random number from 1 to 12
+                    let number1 = Math.floor(Math.random() * 12) + 1;
+                    console.log("number1: " + number1);
+                    // generate 2 incorrect answers from 1 to 12
+                    let incorrectAnswer1 = Math.floor(Math.random() * 12) + 1;
+                    let incorrectAnswer2 = Math.floor(Math.random() * 12) + 1;
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == number1) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 12) + 1;
+                    }
+                    while (incorrectAnswer2 == number1 || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 12) + 1;
+                    }
+
+                    // generate s string for the answer and incorrect answers in the format H:00
+                    let answerString = number1 + ":00";
+                    let incorrectAnswer1String = incorrectAnswer1 + ":00";
+                    let incorrectAnswer2String = incorrectAnswer2 + ":00";
+
+                    // set the global correct answer variable
+                    correctAnswerString = answerString;
+                    
+                    // increase the font size of each to 2em before putting in the picture
+                    answerString = "<div style='font-size: 2em;'>" + answerString + "</div>";
+                    incorrectAnswer1String = "<div style='font-size: 2em;'>" + incorrectAnswer1String + "</div>";
+                    incorrectAnswer2String = "<div style='font-size: 2em;'>" + incorrectAnswer2String + "</div>";
+
+                    // make a numerical string for number1 to use in the question, example 'one' for 1
+                    let number1String = "";
+                    if (number1 == 1) {
+                        number1String = "one";
+                    } else if (number1 == 2) {
+                        number1String = "two";
+                    } else if (number1 == 3) {
+                        number1String = "three";
+                    } else if (number1 == 4) {
+                        number1String = "four";
+                    } else if (number1 == 5) {
+                        number1String = "five";
+                    } else if (number1 == 6) {
+                        number1String = "six";
+                    } else if (number1 == 7) {
+                        number1String = "seven";
+                    } else if (number1 == 8) {
+                        number1String = "eight";
+                    } else if (number1 == 9) {
+                        number1String = "nine";
+                    } else if (number1 == 10) {
+                        number1String = "ten";
+                    } else if (number1 == 11) {
+                        number1String = "eleven";
+                    } else if (number1 == 12) {
+                        number1String = "twelve";
+                    }
+
+                    // populate the question in the form Recess starts at number1String o'clock. Which clock shows number1String o'clock?
+                    document.getElementById("question").innerHTML = "Recess starts at " + number1String + " o'clock. Which clock shows " + number1String + " o'clock?";
+                    // make the question a 1em font size
+                    document.getElementById("question").style.fontSize = ".8em";
+
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+
+                    // set answer type to string
+                    answerType = "string";
+
+                    // set the answer font size to .9em
+                    document.getElementById("answer1").style.fontSize = ".7em";
+                    document.getElementById("answer2").style.fontSize = ".7em";
+                    document.getElementById("answer3").style.fontSize = ".7em";
+
+
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + answerString + "</div></div>";
+                        document.getElementById("answer2").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer1String + "</div></div>";
+                        document.getElementById("answer3").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer2String + "</div></div>";
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer1String + "</div></div>";
+                        document.getElementById("answer2").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + answerString + "</div></div>";
+                        document.getElementById("answer3").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer2String + "</div></div>";
+                    } else {
+                        document.getElementById("answer1").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer1String + "</div></div>";
+                        document.getElementById("answer2").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + incorrectAnswer2String + "</div></div>";
+                        document.getElementById("answer3").innerHTML = "<div style='display: flex; justify-content: center; align-items: center; position: relative;'><img src='pictures/clock.png' alt='Clock' class='image'><div style='position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center;'>" + answerString + "</div></div>";
+                    }
+                    
+                    // remove answer padding for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("answer1").style.padding = "0px";
+                        document.getElementById("answer2").style.padding = "0px";
+                        document.getElementById("answer3").style.padding = "0px";
+                    }
+                    
+                    console.log("correctAnswerString: " + correctAnswerString);
+
+                    
+                }
+                
+                // function to populate question type 10, basic shape size recongition
+                function populateQuestionType10() {
+                    // generate an array of shapes strings: circle, square, triangle, rectangle
+                    let shapes = ["circle", "square", "triangle", "rectangle"];
+                    // pick one of the shapes at random
+                    let shape = shapes[Math.floor(Math.random() * shapes.length)];
+
+                    // activate the box and set the border to 5px solid black
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.padding = "20px";
+                    // make the box wide enough to hold the shape with padding
+                    document.getElementById("box").style.width = "300px";
+                    // center the box
+                    document.getElementById("box").style.margin = "0 auto";
+
+                    //make a shapePicture string
+                    let shapePicture = "";
+                    // if shape is circle, the shape picture is pictures/shapecircle.png
+                    if (shape == "circle") {
+                        shapePicture = "<img src='pictures/shapecircle.png' alt='Circle' class='image'>";
+                    } else if (shape == "square") {
+                        shapePicture = "<img src='pictures/shapeSquare.png' alt='Square' class='image'>";
+                    } else if (shape == "triangle") {
+                        shapePicture = "<img src='pictures/shapeTriangle.png' alt='Triangle' class='image'>";
+                    } else if (shape == "rectangle") {
+                        shapePicture = "<img src='pictures/shapeRectangle.png' alt='Rectangle' class='image'>";
+                    }
+
+                    //put shapePicture in the box
+                    document.getElementById("box").innerHTML = shapePicture;
+
+                    // make a variable with the amount of sides on the shape
+                    let sides = "";
+                    if (shape == "circle") {
+                        sides = "zero";
+                    } else if (shape == "square") {
+                        sides = "four";
+                    } else if (shape == "triangle") {
+                        sides = "three";
+                    } else if (shape == "rectangle") {
+                        sides = "four";
+                    }
+
+                    // populate the quetion in the form "The shape has sides sides. What shape is this?"
+                    document.getElementById("question").innerHTML = "The shape has " + sides + " sides. What shape is this?";
+                    
+                    // set a random number for the correct answer position
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+
+                    // make 2 incorrect answers
+                    let incorrectAnswer1 = shapes[Math.floor(Math.random() * shapes.length)];
+                    let incorrectAnswer2 = shapes[Math.floor(Math.random() * shapes.length)];
+
+
+                                        // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == shape) {
+                        incorrectAnswer1 = shapes[Math.floor(Math.random() * shapes.length)];
+                    }
+                    while (incorrectAnswer2 == shape || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = shapes[Math.floor(Math.random() * shapes.length)];
+                    }
+
+
+                    // exclude square and rectangle (to avoid repeat answers) as an incorrect answer if the shape is a rectangle or square
+                    if (shape == "rectangle" || shape == "square") {
+                        while (incorrectAnswer1 == "square" || incorrectAnswer1 == "rectangle") {
+                            incorrectAnswer1 = shapes[Math.floor(Math.random() * shapes.length)];
+                        }
+                        while (incorrectAnswer2 == "square" || incorrectAnswer2 == "rectangle" || incorrectAnswer2 == incorrectAnswer1) {
+                            incorrectAnswer2 = shapes[Math.floor(Math.random() * shapes.length)];
+                        }
+                    }
+
+
+
+
+                    // set the answer type as string
+                    answerType = "string";
+
+                    // set the correctAnswerString variable
+                    correctAnswerString = shape;
+
+                    // populate answers into html
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = shape;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = shape;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = shape;
+                    }
+
+                    // make the answers a smaller font size
+                    document.getElementById("answer1").style.fontSize = ".5em";
+                    document.getElementById("answer2").style.fontSize = ".5em";
+                    document.getElementById("answer3").style.fontSize = ".5em";
+
+
+                    
+
+
+                }
+
+                // generate a function to populate question 11, compairson graph
+                function populateQuestionType11() {
+                    // generate two random numbers from 1 to 6 called dogs and cats
+                    let dogs = Math.floor(Math.random() * 6) + 1;
+                    let cats = Math.floor(Math.random() * 6) + 1;
+
+                    // populate an answer array, Dogs, Cats, Neither
+                    let answers = ["Dogs", "Cats", "Neither"];
+
+                    // calculate the correct answer
+                    let correctPetString = "";
+                    if (dogs > cats) {
+                        correctPetString = "Dogs";
+                    } else if (cats > dogs) {
+                        correctPetString = "Cats";
+                    } else {
+                        correctPetString = "Neither";
+                    }
+                    // remove the container padding for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("container").style.padding = "0px";
+                    }
+                    // unhide the graph container and reset like: <div id="graph-container" style="position: relative; width: 500px; height: 300px;"><img src="pictures/blankGraph.png" alt="Blank Graph" style="width: 100%; height: 100%;">
+                    document.getElementById("graph-container").style.display = "block";
+                    document.getElementById("graph-container").innerHTML = "<img src='pictures/blankGraph.png' alt='Blank Graph' style='width: 100%; height: 100%;'>";
+                    // set the graph container to position relative
+                    document.getElementById("graph-container").style.position = "relative";
+
+                    // Positions for the images
+                    var baseX = 160; // starting X position
+                    var baseY = 35; // starting Y position
+                    var xSpacing = 140; // space between images on X axis
+                    var ySpacing = 35; // space between images on Y axis
+
+                    
+                    // Add dogs to the graph
+                    for(var i = 0; i < dogs; i++) {
+                        addToGraph('pictures/dog.png', baseX, baseY + i * ySpacing);
+                    }
+
+                    // Add cats to the graph
+                    for(var i = 0; i < cats; i++) {
+                        addToGraph('pictures/cat.png', baseX + xSpacing, baseY + i * ySpacing);
+                    }
+
+                    //set the answer type to string
+                    answerType = "string";
+
+                    //set the question to: "Which pet do more students have?"
+                    document.getElementById("question").innerHTML = "Which pet do more students have?";
+                    // set the question font size to .8em
+                    document.getElementById("question").style.fontSize = ".8em";
+
+                    // populate answers into html in the answers order
+                    document.getElementById("answer1").innerHTML = answers[0];
+                    document.getElementById("answer2").innerHTML = answers[1];
+                    document.getElementById("answer3").innerHTML = answers[2];
+
+                    // set the answer font size to .9em
+                    document.getElementById("answer1").style.fontSize = ".7em";
+                    document.getElementById("answer2").style.fontSize = ".7em";
+                    document.getElementById("answer3").style.fontSize = ".7em";
+
+                    // set the correct answer variable
+                    correctAnswerString = correctPetString;
+
+
+                }
+                function addToGraph(imgSrc, x, y) {
+                    var img = new Image();
+                    img.src = imgSrc;
+                    img.style.position = 'absolute';
+                    img.style.left = x + 'px';
+                    img.style.bottom = y + 'px';
+                    document.getElementById('graph-container').appendChild(img);
+                }
+
+
+                // function to populate question type 12, square grid
+                function populateQuestionType12() {
+                    
+                    console.log("populateQuestionType12 called");
+                    // generate a random number from 2 to 5
+                    let number1 = Math.floor(Math.random() * 4) + 2;
+                    console.log("initial number: " + number1);
+
+                    
+                    // unhide the box
+                    document.getElementById("box").style.display = "block";
+                    document.getElementById("box").style.border = "5px solid black";
+                    document.getElementById("box").style.padding = "20px";
+                    // make the box 300px wide
+                    document.getElementById("box").style.width = "300px";
+                    // center the box on the page
+                    document.getElementById("box").style.margin = "0 auto";
+                    
+                    // insert the image squareUnit.png into the box centered in the top of the box
+                    document.getElementById("box").innerHTML = "<img src='pictures/squareUnit.png' alt='Square Unit' class='image'>";
+
+                    // insert the approriate grid image into the box centered in the bottom of the box, if number1 = 2, insert 2x2.png
+                    if (number1 == 2) {
+                        document.getElementById("box").innerHTML += "<img src='pictures/2x2.png' alt='2x2' class='image'>";
+                    } else if (number1 == 3) {
+                        document.getElementById("box").innerHTML += "<img src='pictures/3x3.png' alt='3x3' class='image'>";
+                    } else if (number1 == 4) {
+                        document.getElementById("box").innerHTML += "<img src='pictures/4x4.png' alt='4x4' class='image'>";
+                    } else if (number1 == 5) {
+                        document.getElementById("box").innerHTML += "<img src='pictures/5x5.png' alt='5x5' class='image'>";
+                    }
+
+
+                    // generate the answer as number1 * number1
+                    let answer = number1 * number1;
+                    // set the answer type to integer
+                    answerType = "integer";
+                    // unhide the question
+                    document.getElementById("question").style.display = "block";
+                    // set the question to "How many unit squares are there in the square?"
+                    document.getElementById("question").innerHTML = "How many unit squares are there in the square?";
+
+                    // generate two incorrect answers between 5 below and 5 above of the actual answer
+                    let incorrectAnswer1 = answer + Math.floor(Math.random() * 11) - 5;
+                    let incorrectAnswer2 = answer + Math.floor(Math.random() * 11) - 5;
+                    
+                    // make sure the incorrect answers are at least 1
+                    while (incorrectAnswer1 < 1) {
+                        incorrectAnswer1 = answer + Math.floor(Math.random() * 11) - 5;
+                    }
+                    while (incorrectAnswer2 < 1 || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = answer + Math.floor(Math.random() * 11) - 5;
+                    }
+
+
+                    // check that incorrect answers are not the same as the correct answer
+                    while (incorrectAnswer1 == answer) {
+                        incorrectAnswer1 = Math.floor(Math.random() * 26) + 1;
+                    }
+                    while (incorrectAnswer2 == answer || incorrectAnswer2 == incorrectAnswer1) {
+                        incorrectAnswer2 = Math.floor(Math.random() * 26) + 1;
+                    }
+
+                    // generate random number between 1 and 3 to determine which answer box to populate with the correct answer
+                    let correctAnswerBox = Math.floor(Math.random() * 3) + 1;
+                    // populate answers into html
+                    if (correctAnswerBox == 1) {
+                        document.getElementById("answer1").innerHTML = answer;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else if (correctAnswerBox == 2) {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = answer;
+                        document.getElementById("answer3").innerHTML = incorrectAnswer2;
+                    } else {
+                        document.getElementById("answer1").innerHTML = incorrectAnswer1;
+                        document.getElementById("answer2").innerHTML = incorrectAnswer2;
+                        document.getElementById("answer3").innerHTML = answer;
+                    }
+                    // set the answer font size to 2em
+                    document.getElementById("answer1").style.fontSize = "1em";
+                    document.getElementById("answer2").style.fontSize = "1em";
+                    document.getElementById("answer3").style.fontSize = "1em";
+
+                    // set the correct answer variable
+                    correctAnswer = answer;
+
+                }
+
+                // function to populate question type 13, compare numbers
+                function populateNextQuestion13() {
+                    // generate 2 random numbers between 1 and 10
+                    let number1 = Math.floor(Math.random() * 10) + 1;
+                    let number2 = Math.floor(Math.random() * 10) + 1;
+
+                    // indent the question block
+                    document.getElementById("question").style.paddingLeft = "20px";
+
+
+                    // display the two numbers as text with two html spaces
+                    document.getElementById("question").innerHTML = number1 + "&nbsp;&nbsp;&nbsp" + number2;
+                    // display the line "is number1 smaller, larger, or the same as number2?"
+                    document.getElementById("question").innerHTML += "<br>Is " + number1 + " smaller, larger, or the same as " + number2 + "?";
+
+                    // set the answer type to string
+                    answerType = "string";
+                    // populate the answers, "smaller", "larger", "same"
+                    let answers = ["smaller", "larger", "same"];
+
+                    // calculate the correct answer
+                    let correctAnswerString1 = "";
+                    if (number1 < number2) {
+                        correctAnswerString1 = "smaller";
+                    } else if (number1 > number2) {
+                        correctAnswerString1 = "larger";
+                    } else {
+                        correctAnswerString1 = "same";
+                    }
+
+                    // populate the answers into html
+                    document.getElementById("answer1").innerHTML = answers[0];
+                    document.getElementById("answer2").innerHTML = answers[1];
+                    document.getElementById("answer3").innerHTML = answers[2];
+
+                    // make the answers a smaller font size for smaller screens
+                    if (window.innerWidth < 500) {
+                        document.getElementById("answer1").style.fontSize = ".5em";
+                        document.getElementById("answer2").style.fontSize = ".5em";
+                        document.getElementById("answer3").style.fontSize = ".5em";
+                    }
+
+                    // set the correct answer variable
+                    correctAnswerString = correctAnswerString1;
+                }
+
+                // function to set the questionTypes array
+
+
+
+                
+                
+                
+                function startQuiz() {
+                    // Logic to start the quiz goes here
+                    // For example, you could call populateNextQuestion() if that's your function to start the quiz
+                    console.log('Starting quiz with question types:', questionTypes);
+                    populateNextQuestion();
+                }
+                
+                // function to check answer
+                function checkAnswer(selectedAnswerIndex) {
+                    console.log('checkAnswer called', selectedAnswerIndex);
+                    console.log('answerType: ' + answerType);
+                    // call the function checkAnswerIntiger if answerType is integer
+                    if (answerType == "integer") {
+                        checkAnswerInteger(selectedAnswerIndex);
+                    } else if (answerType == "string") {
+                        checkAnswerString(selectedAnswerIndex);
+                    } else {
+                        console.error("Invalid answerType: " + answerType);
+                    }
+                }
+
+                function checkAnswerInteger(selectedAnswerIndex) {
+                    // get selected answer element
+                    var selectedElement = document.getElementById("answer" + selectedAnswerIndex);
+                    if (!selectedElement) {
+                        console.error("Selected element does not exist: answer" + selectedAnswerIndex);
+                        return; // Exit the function if the element does not exist
+                    }
+
+                    // Get the answer from the selected element
+                    var selectedAnswerValue = parseInt(selectedElement.innerText || selectedElement.textContent, 10);
+
+                    // check if selected answer is correct
+                    var isCorrect = selectedAnswerValue === correctAnswer;
+                    console.log("isCorrect: " + isCorrect);
+                    if (isCorrect) {
+                        // increment correct answers
+                        correctAnswers++;
+                        // add question number to questions correct array
+                        questionsCorrect.push(questionNumber);
+
+                        // display correct answer message
+                        document.getElementById("feedback").style.display = "block";
+                        document.getElementById("feedback").innerHTML = "Correct!";
+                        document.getElementById("feedback").className = "correct-answer";
+                        console.log("display correct answer message");
+                        // highlight the feedback in green on a light green background
+                        document.getElementById("feedback").style.color = "#2e8b57";
+                        document.getElementById("feedback").style.backgroundColor = "#cfc";
+
+                        // highlight the selected answer in green
+                        selectedElement.style.border = "5px solid #2e8b57";
+                        // shade correctly selected answer box in light green
+                        selectedElement.style.backgroundColor = "#cfc";
+
+                        // get current time
+                        endTime = new Date().getTime();
+
+                        // calculate answer time
+                        answerTime = (endTime - startTime) / 1000;
+
+                        // add answer time to total answer time
+                        totalAnswerTime += answerTime;
+
+                        // record the time to answer the question in the time to answer array
+                        timeToAnswer.push(answerTime);
+
+                    } else {
+                        // increment incorrect answers
+                        incorrectAnswers++;
+
+                        // display incorrect answer message
+                        document.getElementById("feedback").style.display = "block";
+                        document.getElementById("feedback").innerHTML = "Incorrect!";
+                        document.getElementById("feedback").className = "incorrect-answer";
+                        // highlight the feedback in red on a light red background
+                        document.getElementById("feedback").style.color = "#dc143c";
+                        document.getElementById("feedback").style.backgroundColor = "#fcc";
+
+                        // record the time to answer the question as 0 in the time to answer array
+                        timeToAnswer.push(0);
+
+                        // define correctElement variable before loop
+                        var correctElement;
+                        // find the element with the correct answer
+                        for (var i = 1; i <= 3; i++) {
+                            var answerElement = document.getElementById("answer" + i);
+                            var answerValue = parseInt(answerElement.innerText || answerElement.textContent, 10);
+                            if (answerValue === correctAnswer) {
+                                correctElement = answerElement;
+                                break;
+                            }
+                        }
+
+                        // highlight that the selected answer was incorrect with a red border
+                        // highlight the correct answer with a green border
+                        // delay 4 seconds for the child to see the feedback
+                        selectedElement.style.border = "5px solid #dc143c";
+                        // shade incorrect answer box in light red
+                        selectedElement.style.backgroundColor = "#fcc";
+
+                        // check if correctElement exists
+                        if (correctElement) {
+                            // highlight the correct answer with a green border for 4 seconds
+                            correctElement.style.border = "5px solid #2e8b57";
+                            // shade correctly selected answer box in light green
+                            correctElement.style.backgroundColor = "#cfc";
+                        }
+                    }
+                    setTimeout(function() {
+                        populateNextQuestion();
+                    }, 3000);
+                }
+
+                function checkAnswerString(selectedAnswerIndex) {
+                    // get selected answer element
+                    var selectedElement = document.getElementById("answer" + selectedAnswerIndex);
+                    if (!selectedElement) {
+                        console.error("Selected element does not exist: answer" + selectedAnswerIndex);
+                        return; // Exit the function if the element does not exist
+                    }
+
+                    // Get the answer from the selected element
+                    var selectedAnswerValue = selectedElement.innerText || selectedElement.textContent;
+                    console.log("checkAnswerString--selectedAnswerValue: " + selectedAnswerValue);
+                    console.log("checkAnswerString--correctAnswerString: " + correctAnswerString);
+                    // check if selected answer is correct
+                    var isCorrect = selectedAnswerValue === correctAnswerString;
+                    if (isCorrect) {
+                        // increment correct answers
+                        correctAnswers++;
+                        // add question number to questions correct array
+                        questionsCorrect.push(questionNumber);
+
+                        // display correct answer message
+                        document.getElementById("feedback").style.display = "block";
+                        document.getElementById("feedback").innerHTML = "Correct!";
+                        document.getElementById("feedback").className = "correct-answer";
+                        // highlight the feedback in green on a light green background
+                        document.getElementById("feedback").style.color = "#2e8b57";
+                        document.getElementById("feedback").style.backgroundColor = "#cfc";
+
+                        // highlight the selected answer in green
+                        selectedElement.style.border = "5px solid #2e8b57";
+                        // shade correctly selected answer box in light green
+                        selectedElement.style.backgroundColor = "#cfc";
+
+                        // get current time
+                        endTime = new Date().getTime();
+
+                        // calculate answer time
+                        answerTime = (endTime - startTime) / 1000;
+
+                        // add answer time to total answer time
+                        totalAnswerTime += answerTime;
+
+                        // record the time to answer the question in the time to answer array
+                        timeToAnswer.push(answerTime);
+
+                    } else {
+                        // increment incorrect answers
+                        incorrectAnswers++;
+
+                        // display incorrect answer message
+                        document.getElementById("feedback").style.display = "block";
+                        document.getElementById("feedback").innerHTML = "Incorrect!";
+                        document.getElementById("feedback").className = "incorrect-answer";
+                        // highlight the feedback in red on a light red background
+                        document.getElementById("feedback").style.color = "#dc143c";
+                        document.getElementById("feedback").style.backgroundColor = "#fcc";
+
+                        // record the time to answer the question as 0 in the time to answer array
+                        timeToAnswer.push(0);
+
+                        // define correctElement variable before loop
+                        var correctElement;
+                        // find the element with the correct answer
+                        for (var i = 1; i <= 3; i++) {
+                            var answerElement = document.getElementById("answer" + i);
+                            var answerValue = answerElement.innerText || answerElement.textContent;
+                            if (answerValue === correctAnswerString) {
+                                correctElement = answerElement;
+                                break;
+                            }
+                        }
+
+                        // highlight that the selected answer was incorrect with a red border
+                        // highlight the correct answer with a green border
+                        // delay 4 seconds for the child to see the feedback
+                        selectedElement.style.border = "5px solid #dc143c";
+                        // shade incorrect answer box in light red
+                        selectedElement.style.backgroundColor = "#fcc";
+
+                        // check if correctElement exists
+                        if (correctElement) {
+                            // highlight the correct answer with a green border for 4 seconds
+                            correctElement.style.border = "5px solid #2e8b57";
+                            // shade correctly selected answer box in light green
+                            correctElement.style.backgroundColor = "#cfc";
+                        }
+                    }
+                    setTimeout(function() {
+                        populateNextQuestion();
+                    }, 3000);
+                }
+
+                function populateNextQuestion() {
+                    // If we've already shown all question types, end the quiz
+                
+                    console.log('populateNextQuestion called', questionTypeIndex, questionTypes.length);
+                    if (questionTypeIndex >= questionTypes.length + 1) {
+                        console.log('Calling endQuiz from populateNextQuestion');
+                        endQuiz();
+                        return;
+                    }
+
+                    // If this is not the first question, add a delay before showing the next one
+                    showNextQuestion();
+                    
+                }
+                function showNextQuestion() {
+                    console.log('showNextQuestion called');
+                    console.log('questionTypeIndex: ' + questionTypeIndex);
+                    // Logic to determine which question type to populate next
+
+                    // populate the answer boxes into html, no images
+
+                    // unhide the answer boxes
+                    document.getElementById("answer1").style.display = "block";
+                    document.getElementById("answer2").style.display = "block";
+                    document.getElementById("answer3").style.display = "block";
+
+
+                    // reset the answer boxes
+                    document.getElementById("answer1").style.backgroundColor = "#f9f9f9";
+                    document.getElementById("answer2").style.backgroundColor = "#f9f9f9";
+                    document.getElementById("answer3").style.backgroundColor = "#f9f9f9";
+
+                    // reset the borders
+                    document.getElementById("answer1").style.border = "1px solid #ccc";
+                    document.getElementById("answer2").style.border = "1px solid #ccc";
+                    document.getElementById("answer3").style.border = "1px solid #ccc";
+
+                    // reset the box
+                    document.getElementById("box").style.display = "none";
+                    document.getElementById("box").style.border = "none";
+                    document.getElementById("box").style.padding = "0";
+                    document.getElementById("box").innerHTML = "";
+                    document.getElementById("box").style.fontSize = "2em";
+                    document.getElementById("box").style.width = "auto";
+                    document.getElementById("box").style.height = "auto";
+                    document.getElementById("box").style.margin = "0";
+
+                    // reset the question
+                    document.getElementById("question").innerHTML = "";
+
+                    // unhide the question
+                    document.getElementById("question").style.display = "block";
+
+                    // reset the feedback
+                    document.getElementById("feedback").style.display = "none";
+                    document.getElementById("feedback").innerHTML = "";
+
+                    // reset the number line container to hidden
+                    document.getElementById("number-line-container").style.display = "none";
+
+                    // reset the font size to the default
+                    document.getElementById("answer1").style.fontSize = "2em";
+                    document.getElementById("answer2").style.fontSize = "2em";
+                    document.getElementById("answer3").style.fontSize = "2em";
+
+                    // reset the box width and height to the style sheet default
+                    document.getElementById("box").style.width = "auto";
+                    document.getElementById("box").style.height = "auto";
+
+                    // reset the graph container to hidden
+                    document.getElementById("graph-container").style.display = "none";
+                    
+                    // hide the quiz setup div
+                    document.getElementById("quiz-setup").style.display = "none";
+
+                    // unhide the fixed footer
+                    document.getElementById("fixed-footer").style.display = "block";
+
+                    // update the progress bar
+                    updateProgressBar() 
+
+
+
+
+                                    // check the index of the question type array and call the appropriate function from the array if the index is past the end of the array call endQuiz function
+                    
+                    if (questionTypes[questionTypeIndex-1] == 1) {
+                        populateQuestionType1();
+                    } else if (questionTypes[questionTypeIndex-1] == 2) {
+                        populateQuestionType2();
+                    } else if (questionTypes[questionTypeIndex-1] == 3) {
+                        populateQuestionType3();
+                    } else if (questionTypes[questionTypeIndex-1] == 4) {
+                        populateQuestionType4();
+                    } else if (questionTypes[questionTypeIndex-1] == 5) {
+                        populateQuestionType5();
+                    } else if (questionTypes[questionTypeIndex-1] == 6) {
+                        populateQuestionType6();
+                    } else if (questionTypes[questionTypeIndex-1] == 7) {
+                        populateQuestionType7();
+                    } else if (questionTypes[questionTypeIndex-1] == 8) {
+                        populateQuestionType8();
+                    } else if (questionTypes[questionTypeIndex-1] == 9) {
+                        populateQuestionType9();
+                    } else if (questionTypes[questionTypeIndex-1] == 10) {
+                        populateQuestionType10();
+                    } else if (questionTypes[questionTypeIndex-1] == 11) {
+                        populateQuestionType11();
+                    } else if (questionTypes[questionTypeIndex-1] == 12) {
+                        populateQuestionType12();
+                    } else if (questionTypes[questionTypeIndex-1] == 13) {
+                        populateNextQuestion13();
+                    } else {
+                        console.error("Invalid question type: " + questionTypes[questionTypeIndex-1]);
+                        endQuiz();
+                    }
+                    // display the progress bar
+                    document.getElementById("progress-bar").style.display = "block";
+                    // set up the home-button to display return to quiz setup
+                    document.getElementById("home-button").style.display = "block";
+                    // call the quizSetupForm function on click
+                    document.getElementById("home-button").addEventListener("click", quizSetupForm);
+                    // setup the home-button to call the quizSetupForm function on click
+                    document.getElementById("home-button").addEventListener("click", quizSetupForm);
+
+                    questionTypeIndex++;
+                 
+                    
+
+                    startTime = new Date().getTime();
+
+
+                }
+
+
+            
+                function endQuiz() {
+                    console.log('endQuiz called');
+                    // Logic to end the quiz and show results
+                    // end all timers
+                    clearTimeout(timeoutHandle); // Clear the pending timeout
+                    // clear the answers
+                    clearAnswers();
+                    // hide the box
+                    document.getElementById("box").style.display = "none";
+                    // hide the question
+                    document.getElementById("question").style.display = "none";
+                    // hide the answers
+                    document.getElementById("answer1").style.display = "none";
+                    document.getElementById("answer2").style.display = "none";
+                    document.getElementById("answer3").style.display = "none";
+                    // hide the feedback
+                    document.getElementById("feedback").style.display = "none";
+                    // hide the number line container
+                    document.getElementById("number-line-container").style.display = "none";
+                    // hide the graph container
+                    document.getElementById("graph-container").style.display = "none";
+                    // display the question container
+                    document.getElementById("question-container").style.display = "block";
+
+                    // dsplay results and statastics
+                    document.getElementById("question-container").innerHTML = "<h2>Quiz Complete</h2><p>You answered " + correctAnswers + " questions correctly out of " + totalQuestions + " questions.</p><p>Questions you answered correctly: " + questionsCorrect.join(", ") + "</p><p>Questions you answered incorrectly: " + incorrectAnswers + "</p><p>Average time per question: " + (totalAnswerTime / totalQuestions).toFixed(2) + " seconds</p>";
+
+                    // display a new quiz button which calls the quizSetupForm function on click
+                    document.getElementById("question-container").innerHTML += "<button onclick='quizSetupForm()'>New Quiz</button>";
+
+                }
+                // quiz setup form
+                function quizSetupForm() {
+                    // hide the results and statistics question container
+                    document.getElementById("question-container").style.display = "none";
+                    console.log('quizSetupForm called');
+
+                    // unhide the quis setup div
+                    document.getElementById("quiz-setup").style.display = "block";
+                    
+                    // unhide the quiz setup form
+                    document.getElementById("quiz-setup-form").style.display = "block";
+
+                    // reset the questionTypes array and index
+                    questionTypes = [];
+                    questionTypeIndex = 1;
+
+                    // hide the question
+                    document.getElementById("question").style.display = "none";
+
+                    // reset the results and statistics to null
+                    correctAnswers = 0;
+                    incorrectAnswers = 0;
+                    questionsCorrect = [];
+                    totalAnswerTime = 0;
+                    timeToAnswer = [];
+
+                    // hide the question container
+                    document.getElementById("question-container").style.display = "none";
+                    // hide the progress bar
+                    document.getElementById("progress-bar").style.display = "none";
+                    // hide the number line container
+                    document.getElementById("number-line-container").style.display = "none";
+                    // hide the graph container
+                    document.getElementById("graph-container").style.display = "none";
+                    // hide the answer boxes
+                    document.getElementById("answer1").style.display = "none";
+                    document.getElementById("answer2").style.display = "none";
+                    document.getElementById("answer3").style.display = "none";
+                    // hide the fixed footer
+                    document.getElementById("fixed-footer").style.display = "none";
+                    // hide the box
+                    document.getElementById("box").style.display = "none";
+                    // hide the question
+                    document.getElementById("question").style.display = "none";
+
+
+                    // reset the question number
+                    questionNumber = 1;
+                    
+                    document.getElementById('quiz-setup-form').addEventListener('submit', function(event) {
+                        console.log('quiz-setup-form submitted');
+                        event.preventDefault();
+                        var formData = new FormData(event.target);
+                        console.log('formData:', formData);
+                        var quizType = formData.get('quiz-type');
+                        console.log('quizType:', quizType);
+                        // set isModifiedAddition based on the value of the is-modified-addition checkbox
+                        isModifiedAddition = formData.get('modified-addition') !== null;
+                        console.log('isModifiedAddition:', isModifiedAddition);
+                    
+                        if (quizType === 'custom') {
+                            console.log('Custom quiz selected');
+                            // Generate a custom quiz for question types
+                            questionTypes = [];
+                            for (let i = 1; i <= 13; i++) {
+                                let count = parseInt(formData.get(String(i)), 10) || 0;
+                                for (let j = 0; j < count; j++) {
+                                    questionTypes.push(i);
+                                }
+                            }
+                            
+                            console.log('Custom quiz types:', questionTypes);
+                            document.getElementById("quiz-setup-form").style.display = "none";
+                            // hide quiz setup
+                            document.getElementById("quiz-setup").style.display = "none";
+                            // call next question
+                            console.log('Custom quiz called');
+                            console.log('Question Types:', questionTypes);
+                            // calculate total questions
+                            totalQuestions = questionTypes.length;
+                            // set questiontypeindex to 1
+                            questionTypeIndex = 1;
+                            populateNextQuestion();
+                            
+                            
+                        } else {
+                            console.log('Standard quiz selected');
+                            // reset the questionTypes array
+                            questionTypes = [];
+                            // For standard quiz types make questionTypes an array of the question type 1,2,3,...13
+                            for (let i = 1; i <= 13; i++) {
+                                questionTypes.push(i);
+                            }
+                            console.log('Standard quiz types:', questionTypes);
+                            // for random quiz types, shuffle the questionTypes array
+                            if (quizType === 'random') {
+                                console.log('Random quiz selected');
+                                for (let i = questionTypes.length - 1; i > 0; i--) {
+                                    const j = Math.floor(Math.random() * (i + 1));
+                                    [questionTypes[i], questionTypes[j]] = [questionTypes[j], questionTypes[i]];
+                                }
+                                console.log('Random quiz types:', questionTypes);
+                            }
+                            console.log('Question Types:', questionTypes);
+                            // call the quiz
+                            document.getElementById("quiz-setup-form").style.display = "none";
+                            // hide quiz setup
+                            document.getElementById("quiz-setup").style.display = "none";   
+                            // calculate total questions
+                            totalQuestions = questionTypes.length;
+                            // set questiontypeindex to 1
+                            questionTypeIndex = 1;
+                            console.log('questionTypeIndex: ' + questionTypeIndex);
+                            populateNextQuestion();
+                        }
+                    });
+                
+                    document.getElementsByName('quiz-type').forEach(input => {
+                        input.addEventListener('change', function() {
+                            document.getElementById('custom-options').style.display = this.value === 'custom' ? 'block' : 'none';
+                        });
+                    });
+                    // hide the quiz setup form
+                    
+                }
+
+                // Call the first question type on window load
+                window.onload = function() {
+                    
+                    // call the quizSetupForm function
+                    quizSetupForm();
+
+                    console.log('Question Types:', questionTypes);
+                    
+                    // ... other initialization code ...
+                };
+            
+            </script>
