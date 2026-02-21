@@ -1,0 +1,26 @@
+{
+  "name": "vesol-test-prep",
+  "version": "1.0.0",
+  "description": "Virginia SOL Adapted Curriculum Test Prep for 3rd Grade Math",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory .",
+    "dev": "python3 -m http.server 8080 --directory .",
+    "test": "node test-logic.mjs"
+  },
+  "keywords": [
+    "education",
+    "math",
+    "quiz",
+    "virginia",
+    "sol",
+    "vaap"
+  ],
+  "license": "UNLICENSED",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "http://local_proxy@127.0.0.1:28371/git/artdiet/VESOL"
+  },
+  "author": ""
+}
