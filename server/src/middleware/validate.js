@@ -1,0 +1,24 @@
+/**
+ * Request validation middleware using Zod schemas.
+ *
+ * Usage in routes:
+ *   import { validate } from '../middleware/validate.js';
+ *   import { z } from 'zod';
+ *
+ *   const createSchema = z.object({ name: z.string().min(1) });
+ *   router.post('/', validate(createSchema), handler);
+ */
+
+export function validate(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: result.error.flatten().fieldErrors,
+      });
+    }
+    req.validated = result.data;
+    next();
+  };
+}

@@ -379,16 +379,21 @@ button {
 
 .visual-box--graph {
   position: relative;
-  min-height: 280px;
+  display: block;
   padding: 0;
   overflow: hidden;
+  aspect-ratio: 1 / 1;
+  max-width: 500px;
+  margin: 0 auto;
 }
 
 .visual-box--graph > img:first-child {
   width: 100%;
-  max-height: none;
   height: 100%;
+  max-height: none;
   margin: 0;
+  display: block;
+  object-fit: contain;
 }
 
 .visual-box--graph .graph-item {

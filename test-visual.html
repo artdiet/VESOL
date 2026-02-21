@@ -168,19 +168,18 @@
               break;
             case 'graph':
               visualDiv.classList.add('visual-box--graph');
-              visualDiv.style.minHeight = '280px';
-              visualDiv.innerHTML = `<img src="${IMAGES.blankGraph}" alt="Graph" style="width:100%;height:100%;max-height:none;margin:0">`;
-              const bx = 130, by = 35, xs = 140, ys = 35;
+              visualDiv.innerHTML = `<img src="${IMAGES.blankGraph}" alt="Graph">`;
+              const dogsX = 30, catsX = 60, baseB = 16, rowS = 10.5;
               for (let i = 0; i < question.visual.dogs; i++) {
                 const img = document.createElement('img');
                 img.src = IMAGES.dog; img.className = 'graph-item';
-                img.style.cssText = `position:absolute;left:${bx}px;bottom:${by+i*ys}px;max-height:30px;width:auto;margin:0`;
+                img.style.cssText = `position:absolute;left:${dogsX}%;bottom:${baseB+i*rowS}%;height:9%;width:auto;transform:translateX(-50%);margin:0`;
                 visualDiv.appendChild(img);
               }
               for (let i = 0; i < question.visual.cats; i++) {
                 const img = document.createElement('img');
                 img.src = IMAGES.cat; img.className = 'graph-item';
-                img.style.cssText = `position:absolute;left:${bx+xs}px;bottom:${by+i*ys}px;max-height:30px;width:auto;margin:0`;
+                img.style.cssText = `position:absolute;left:${catsX}%;bottom:${baseB+i*rowS}%;height:9%;width:auto;transform:translateX(-50%);margin:0`;
                 visualDiv.appendChild(img);
               }
               break;

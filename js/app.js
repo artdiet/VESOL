@@ -214,26 +214,25 @@ function renderVisual(visual) {
 
     case 'graph': {
       box.classList.add('visual-box--visible', 'visual-box--graph');
-      box.style.minHeight = '280px';
 
       const graphImg = document.createElement('img');
       graphImg.src = IMAGES.blankGraph;
       graphImg.alt = 'Bar Graph';
-      graphImg.style.width = '100%';
-      graphImg.style.height = '100%';
-      graphImg.style.maxHeight = 'none';
       box.appendChild(graphImg);
 
-      const baseX = 130;
-      const baseY = 35;
-      const xSpacing = 140;
-      const ySpacing = 35;
+      // Percentage-based positioning calibrated to blankGraph.png layout
+      // Dogs column center ~33%, Cats column center ~63% from left
+      // Row 1 bottom ~18% from bottom, each row ~11% of height
+      const dogsX = 30;   // % from left
+      const catsX = 60;   // % from left
+      const baseBottom = 16;  // % from bottom (row 1 icon base)
+      const rowStep = 10.5;   // % per row
 
       for (let i = 0; i < visual.dogs; i++) {
-        addGraphItem(box, IMAGES.dog, baseX, baseY + i * ySpacing);
+        addGraphItem(box, IMAGES.dog, dogsX, baseBottom + i * rowStep);
       }
       for (let i = 0; i < visual.cats; i++) {
-        addGraphItem(box, IMAGES.cat, baseX + xSpacing, baseY + i * ySpacing);
+        addGraphItem(box, IMAGES.cat, catsX, baseBottom + i * rowStep);
       }
       break;
     }
@@ -247,16 +246,17 @@ function renderVisual(visual) {
   }
 }
 
-function addGraphItem(container, src, x, y) {
+function addGraphItem(container, src, xPercent, bottomPercent) {
   const img = document.createElement('img');
   img.src = src;
   img.alt = '';
   img.className = 'graph-item';
   img.style.position = 'absolute';
-  img.style.left = x + 'px';
-  img.style.bottom = y + 'px';
-  img.style.maxHeight = '30px';
+  img.style.left = xPercent + '%';
+  img.style.bottom = bottomPercent + '%';
+  img.style.height = '9%';
   img.style.width = 'auto';
+  img.style.transform = 'translateX(-50%)';  // center on column
   img.style.margin = '0';
   container.appendChild(img);
 }
