@@ -14,7 +14,58 @@
       <img src="pictures/VAAPlogo.png" alt="VAAP Logo" class="app-header__logo">
       <h1 class="app-header__title">Math Test Prep</h1>
       <p class="app-header__subtitle">Virginia SOL &middot; 3rd Grade Adapted Curriculum</p>
+      <!-- Auth status bar (hidden when offline) -->
+      <div id="auth-bar" class="auth-bar hidden">
+        <span id="auth-status"></span>
+      </div>
     </header>
+
+    <!-- ============ LOGIN SCREEN ============ -->
+    <section id="login-screen" class="screen setup-screen">
+      <div class="card card--elevated" style="width:100%;max-width:420px">
+        <h2 style="text-align:center;margin-bottom:var(--space-lg);font-size:var(--font-size-xl)">Teacher Sign In</h2>
+        <div id="login-tabs" class="login-tabs">
+          <button class="login-tab login-tab--active" data-tab="login">Sign In</button>
+          <button class="login-tab" data-tab="register">Create Account</button>
+        </div>
+
+        <!-- Login form -->
+        <form id="login-form" class="auth-form">
+          <div class="form-field">
+            <label class="form-field__label" for="login-email">Email</label>
+            <input class="form-field__input" type="email" id="login-email" name="email" required autocomplete="email">
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="login-password">Password</label>
+            <input class="form-field__input" type="password" id="login-password" name="password" required autocomplete="current-password">
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:var(--space-md)">Sign In</button>
+        </form>
+
+        <!-- Register form -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-field">
+            <label class="form-field__label" for="register-name">Name</label>
+            <input class="form-field__input" type="text" id="register-name" name="name" required autocomplete="name">
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="register-email">Email</label>
+            <input class="form-field__input" type="email" id="register-email" name="email" required autocomplete="email">
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="register-password">Password</label>
+            <input class="form-field__input" type="password" id="register-password" name="password" required minlength="6" autocomplete="new-password">
+          </div>
+          <div id="register-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn--primary btn--full" style="margin-top:var(--space-md)">Create Account</button>
+        </form>
+
+        <div style="text-align:center;margin-top:var(--space-lg)">
+          <button class="btn btn--secondary btn--full" id="btn-skip-login">Continue Without Signing In</button>
+        </div>
+      </div>
+    </section>
 
     <!-- ============ SETUP SCREEN ============ -->
     <section id="setup-screen" class="screen setup-screen">
@@ -91,6 +142,12 @@
           </div>
         </div>
 
+        <!-- Student name (shown when logged in) -->
+        <div id="student-name-field" class="form-field hidden" style="margin-top:var(--space-lg)">
+          <label class="form-field__label" for="student-name">Student Name (optional)</label>
+          <input class="form-field__input" type="text" id="student-name" name="student-name" placeholder="Enter student name">
+        </div>
+
         <button type="submit" class="btn btn--primary btn--large btn--full" style="margin-top:var(--space-xl)">
           Start Quiz
         </button>
@@ -154,9 +211,19 @@
         </div>
       </div>
 
+      <!-- Save status (shown when logged in) -->
+      <div id="save-status" class="hidden" style="width:100%;max-width:500px"></div>
+
       <div class="results-actions">
         <button class="btn btn--primary" id="btn-retry">New Quiz</button>
         <button class="btn btn--secondary" id="btn-retry-same">Retry Same Quiz</button>
+        <button class="btn btn--secondary hidden" id="btn-view-history">Past Results</button>
+      </div>
+
+      <!-- Session history (shown when logged in) -->
+      <div id="history-panel" class="card hidden" style="width:100%;max-width:600px;margin-top:var(--space-lg)">
+        <h3 style="margin-bottom:var(--space-md)">Recent Quiz Sessions</h3>
+        <div id="history-list"></div>
       </div>
     </section>
 

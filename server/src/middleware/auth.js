@@ -1,11 +1,8 @@
 /**
  * Authentication middleware.
- *
- * TODO: Implement session-based auth check.
- * - requireAuth: rejects unauthenticated requests with 401
- * - optionalAuth: populates req.user if session exists, continues regardless
- * - requireAdmin: rejects non-admin users with 403
  */
+
+import db from '../db.js';
 
 export function requireAuth(req, res, next) {
   if (!req.session?.userId) {
@@ -14,9 +11,18 @@ export function requireAuth(req, res, next) {
   next();
 }
 
-export function optionalAuth(req, res, next) {
-  // Populate req.user from session if available
-  // TODO: Look up user from DB by req.session.userId
+export async function optionalAuth(req, res, next) {
+  if (req.session?.userId) {
+    try {
+      const user = await db('users')
+        .select('id', 'email', 'name', 'role')
+        .where({ id: req.session.userId })
+        .first();
+      if (user) req.user = user;
+    } catch {
+      // Silently continue without user
+    }
+  }
   next();
 }
 

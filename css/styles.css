@@ -686,6 +686,169 @@ button {
   display: none !important;
 }
 
+/* --- Auth Bar --- */
+.auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.auth-bar__user {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.auth-bar__link {
+  color: var(--color-primary);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.auth-bar__link:hover {
+  color: var(--color-primary-dark);
+}
+
+.auth-bar__mode {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+/* --- Login Screen --- */
+.login-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: var(--space-lg);
+  border-bottom: 2px solid var(--color-border);
+}
+
+.login-tab {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.login-tab:hover {
+  color: var(--color-text);
+}
+
+.login-tab--active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* --- Form Fields --- */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.form-field__label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.form-field__input {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  transition: border-color var(--transition-fast);
+}
+
+.form-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.form-error {
+  padding: var(--space-sm) var(--space-md);
+  background: var(--color-error-light);
+  color: var(--color-error);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* --- Save Status --- */
+.save-status {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.save-status--saving {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.save-status--saved {
+  background: var(--color-success-light);
+  color: var(--color-success);
+}
+
+.save-status--error {
+  background: var(--color-error-light);
+  color: var(--color-error);
+}
+
+/* --- History --- */
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.history-row__student {
+  font-weight: 600;
+}
+
+.history-row__score {
+  font-weight: 600;
+}
+
+.history-row__date {
+  color: var(--color-text-muted);
+}
+
 /* --- Responsive --- */
 @media (max-width: 600px) {
   :root {

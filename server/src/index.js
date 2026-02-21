@@ -8,14 +8,15 @@
 import express from 'express';
 import cors from 'cors';
 import session from 'express-session';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import config from './config.js';
-// import authRoutes from './routes/auth.js';
-// import quizRoutes from './routes/quizzes.js';
-// import sessionRoutes from './routes/sessions.js';
-// import studentRoutes from './routes/students.js';
-// import reportRoutes from './routes/reports.js';
-// import { errorHandler } from './middleware/errors.js';
+import db from './db.js';
+import authRoutes from './routes/auth.js';
+import sessionRoutes from './routes/sessions.js';
+import { errorHandler } from './middleware/errors.js';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
 
 // --- Middleware ---
@@ -33,24 +34,30 @@ app.use(session({
 }));
 
 // --- Health check ---
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', version: '0.1.0' });
+app.get('/api/health', async (req, res) => {
+  try {
+    await db.raw('SELECT 1');
+    res.json({ status: 'ok', version: '0.1.0', database: 'connected' });
+  } catch {
+    res.status(503).json({ status: 'error', database: 'disconnected' });
+  }
 });
 
-// --- API Routes (uncomment as implemented) ---
-// app.use('/api/auth', authRoutes);
-// app.use('/api/quizzes', quizRoutes);
-// app.use('/api/sessions', sessionRoutes);
-// app.use('/api/students', studentRoutes);
-// app.use('/api/reports', reportRoutes);
+// --- API Routes ---
+app.use('/api/auth', authRoutes);
+app.use('/api/sessions', sessionRoutes);
 
 // --- Serve frontend in production ---
 if (config.nodeEnv === 'production') {
-  app.use(express.static('../'));
+  const frontendPath = resolve(__dirname, '../../');
+  app.use(express.static(frontendPath));
+  app.get('*', (req, res) => {
+    res.sendFile(resolve(frontendPath, 'index.html'));
+  });
 }
 
 // --- Error handler ---
-// app.use(errorHandler);
+app.use(errorHandler);
 
 // --- Start ---
 app.listen(config.port, () => {

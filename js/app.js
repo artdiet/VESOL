@@ -2,13 +2,13 @@
  * VESOL Test Prep - Main Application
  *
  * SPA controller that manages screens, renders quiz UI, and handles user interaction.
- * Uses hash-based routing so it works as a static file (no server needed).
- *
- * Future: the app.init() could accept an API client for backend integration.
+ * Works fully standalone (offline). When a backend server is available, adds login,
+ * session saving, and history features.
  */
 
 import { QUESTION_TYPES, ALL_TYPE_IDS, QUIZ_MODES, IMAGES } from './config.js';
 import { createQuiz } from './quiz.js';
+import * as api from './api.js';
 
 /* ---- DOM References ---- */
 const $ = (sel) => document.querySelector(sel);
@@ -16,13 +16,129 @@ const $$ = (sel) => document.querySelectorAll(sel);
 
 /* ---- Application State ---- */
 let quiz = null;
-let answerLocked = false;   // prevent double-clicks during feedback
+let answerLocked = false;
+let studentName = '';
 
 /* ---- Screen Management ---- */
 function showScreen(screenId) {
   $$('.screen').forEach(el => el.classList.remove('screen--active'));
   const target = $(`#${screenId}`);
   if (target) target.classList.add('screen--active');
+}
+
+function updateAuthBar() {
+  const bar = $('#auth-bar');
+  const status = $('#auth-status');
+  const user = api.getUser();
+
+  if (!api.isOnline()) {
+    bar.classList.add('hidden');
+    return;
+  }
+
+  bar.classList.remove('hidden');
+
+  if (user) {
+    status.innerHTML = `
+      <span class="auth-bar__user">${escapeHtml(user.name)}</span>
+      &middot;
+      <button class="auth-bar__link" id="btn-logout">Sign Out</button>
+    `;
+    $('#btn-logout').addEventListener('click', handleLogout);
+    $('#student-name-field')?.classList.remove('hidden');
+    $('#btn-view-history')?.classList.remove('hidden');
+  } else {
+    status.innerHTML = `
+      <span class="auth-bar__mode">Offline Mode</span>
+      &middot;
+      <button class="auth-bar__link" id="btn-show-login">Sign In</button>
+    `;
+    $('#btn-show-login').addEventListener('click', () => showScreen('login-screen'));
+    $('#student-name-field')?.classList.add('hidden');
+    $('#btn-view-history')?.classList.add('hidden');
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ============================================
+   LOGIN SCREEN
+   ============================================ */
+
+function initLoginScreen() {
+  const tabs = $$('.login-tab');
+  const loginForm = $('#login-form');
+  const registerForm = $('#register-form');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('login-tab--active'));
+      tab.classList.add('login-tab--active');
+
+      if (tab.dataset.tab === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+      }
+    });
+  });
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = $('#login-error');
+    errorEl.classList.add('hidden');
+
+    const email = $('#login-email').value.trim();
+    const password = $('#login-password').value;
+
+    try {
+      await api.login(email, password);
+      updateAuthBar();
+      showScreen('setup-screen');
+    } catch (err) {
+      errorEl.textContent = err.message || 'Login failed';
+      errorEl.classList.remove('hidden');
+    }
+  });
+
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = $('#register-error');
+    errorEl.classList.add('hidden');
+
+    const name = $('#register-name').value.trim();
+    const email = $('#register-email').value.trim();
+    const password = $('#register-password').value;
+
+    try {
+      await api.register(email, password, name);
+      updateAuthBar();
+      showScreen('setup-screen');
+    } catch (err) {
+      errorEl.textContent = err.message || 'Registration failed';
+      errorEl.classList.remove('hidden');
+    }
+  });
+
+  $('#btn-skip-login').addEventListener('click', () => {
+    showScreen('setup-screen');
+  });
+}
+
+async function handleLogout() {
+  try {
+    await api.logout();
+  } catch {
+    // Continue regardless
+  }
+  updateAuthBar();
+  showScreen('setup-screen');
 }
 
 /* ============================================
@@ -34,10 +150,8 @@ function initSetupScreen() {
   const customPanel = $('#custom-options');
   const form = $('#setup-form');
 
-  // Toggle custom options visibility and highlight selected radio card
   radios.forEach(radio => {
     radio.addEventListener('change', () => {
-      // Update radio card visual selection
       $$('.radio-card').forEach(card => card.classList.remove('radio-card--selected'));
       radio.closest('.radio-card')?.classList.add('radio-card--selected');
 
@@ -68,6 +182,7 @@ function initSetupScreen() {
       sequence = [...ALL_TYPE_IDS];
     }
 
+    studentName = $('#student-name')?.value.trim() || '';
     startQuiz(sequence);
   });
 }
@@ -102,24 +217,19 @@ function renderQuiz(state) {
   const q = state.currentQuestion;
   const progress = quiz.getProgress();
 
-  // Progress bar
   const progressFill = $('#progress-fill');
   const progressText = $('#progress-text');
   progressFill.style.width = `${progress.percent}%`;
   progressText.textContent = `${progress.current} / ${progress.total}`;
 
-  // Question badge
   const badge = $('#question-badge');
   const typeMeta = QUESTION_TYPES[q.typeId];
   badge.textContent = typeMeta ? typeMeta.shortName : `Type ${q.typeId}`;
 
-  // Visual box
   renderVisual(q.visual);
 
-  // Question text
   $('#question-text').innerHTML = q.questionHTML;
 
-  // Answers
   answerLocked = false;
   const answersContainer = $('#answers-container');
   answersContainer.innerHTML = '';
@@ -130,7 +240,6 @@ function renderQuiz(state) {
     btn.innerHTML = ans.html;
     btn.dataset.index = idx;
 
-    // Use text style for string answers
     if (q.answerType === 'string' && !ans.html.includes('<')) {
       btn.classList.add('answer-btn--text');
     }
@@ -145,7 +254,6 @@ function renderQuiz(state) {
     answersContainer.appendChild(btn);
   });
 
-  // Reset feedback
   const feedback = $('#feedback');
   feedback.className = 'feedback';
   feedback.textContent = '';
@@ -153,8 +261,6 @@ function renderQuiz(state) {
 
 function renderVisual(visual) {
   const box = $('#visual-box');
-
-  // Reset
   box.className = 'visual-box';
   box.innerHTML = '';
 
@@ -220,13 +326,10 @@ function renderVisual(visual) {
       graphImg.alt = 'Bar Graph';
       box.appendChild(graphImg);
 
-      // Percentage-based positioning calibrated to blankGraph.png layout
-      // Dogs column center ~33%, Cats column center ~63% from left
-      // Row 1 bottom ~18% from bottom, each row ~11% of height
-      const dogsX = 30;   // % from left
-      const catsX = 60;   // % from left
-      const baseBottom = 16;  // % from bottom (row 1 icon base)
-      const rowStep = 10.5;   // % per row
+      const dogsX = 30;
+      const catsX = 60;
+      const baseBottom = 16;
+      const rowStep = 10.5;
 
       for (let i = 0; i < visual.dogs; i++) {
         addGraphItem(box, IMAGES.dog, dogsX, baseBottom + i * rowStep);
@@ -256,7 +359,7 @@ function addGraphItem(container, src, xPercent, bottomPercent) {
   img.style.bottom = bottomPercent + '%';
   img.style.height = '9%';
   img.style.width = 'auto';
-  img.style.transform = 'translateX(-50%)';  // center on column
+  img.style.transform = 'translateX(-50%)';
   img.style.margin = '0';
   container.appendChild(img);
 }
@@ -293,7 +396,7 @@ function handleAnswerClick(selectedIndex) {
    RESULTS SCREEN
    ============================================ */
 
-function renderResults() {
+async function renderResults() {
   showScreen('results-screen');
   const results = quiz.getResults();
 
@@ -302,7 +405,6 @@ function renderResults() {
   $('#result-percentage').textContent = `${results.percentage}%`;
   $('#result-avg-time').textContent = `${results.averageTime.toFixed(1)}s`;
 
-  // Category breakdown
   const breakdown = $('#results-breakdown');
   breakdown.innerHTML = '';
   for (const [typeId, data] of Object.entries(results.byCategory)) {
@@ -313,6 +415,74 @@ function renderResults() {
       <span class="results-details__value">${data.correct}/${data.total}</span>
     `;
     breakdown.appendChild(row);
+  }
+
+  // Auto-save to backend if logged in
+  const saveStatus = $('#save-status');
+  if (api.isOnline() && api.getUser()) {
+    saveStatus.classList.remove('hidden');
+    saveStatus.className = 'save-status save-status--saving';
+    saveStatus.textContent = 'Saving results...';
+
+    try {
+      const state = quiz.getState();
+      await api.saveSession({
+        studentName,
+        questionTypes: state.questionSequence,
+        correctCount: results.correct,
+        totalCount: results.total,
+        averageTime: results.averageTime,
+        answers: results.history.map((h, i) => ({
+          questionIndex: i,
+          typeId: h.typeId,
+          correct: h.correct,
+          timeSeconds: h.time > 0 ? h.time : null,
+        })),
+      });
+      saveStatus.className = 'save-status save-status--saved';
+      saveStatus.textContent = 'Results saved';
+    } catch (err) {
+      saveStatus.className = 'save-status save-status--error';
+      saveStatus.textContent = 'Could not save: ' + err.message;
+    }
+  } else {
+    saveStatus.classList.add('hidden');
+  }
+}
+
+async function loadHistory() {
+  const panel = $('#history-panel');
+  const list = $('#history-list');
+
+  if (!api.isOnline() || !api.getUser()) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  panel.classList.remove('hidden');
+  list.innerHTML = '<div style="text-align:center;color:var(--color-text-muted)">Loading...</div>';
+
+  try {
+    const sessions = await api.listSessions({ limit: 10 });
+    if (sessions.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:var(--color-text-muted)">No past sessions yet</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    for (const s of sessions) {
+      const row = document.createElement('div');
+      row.className = 'history-row';
+      const date = new Date(s.completed_at + 'Z').toLocaleDateString();
+      row.innerHTML = `
+        <span class="history-row__student">${escapeHtml(s.student_name || 'Anonymous')}</span>
+        <span class="history-row__score">${s.correct_count}/${s.total_count} (${s.percentage}%)</span>
+        <span class="history-row__date">${date}</span>
+      `;
+      list.appendChild(row);
+    }
+  } catch {
+    list.innerHTML = '<div style="text-align:center;color:var(--color-error)">Could not load history</div>';
   }
 }
 
@@ -327,14 +497,36 @@ function initResultsScreen() {
       startQuiz([...state.questionSequence]);
     }
   });
+
+  $('#btn-view-history')?.addEventListener('click', () => {
+    loadHistory();
+  });
 }
 
 /* ============================================
    INITIALIZATION
    ============================================ */
 
-export function init() {
+export async function init() {
+  initLoginScreen();
   initSetupScreen();
   initResultsScreen();
-  showScreen('setup-screen');
+
+  // Check if backend is available
+  const online = await api.checkServer();
+
+  if (online) {
+    const user = await api.restoreSession();
+    updateAuthBar();
+
+    if (user) {
+      showScreen('setup-screen');
+    } else {
+      showScreen('login-screen');
+    }
+  } else {
+    // No server — go straight to quiz setup (standalone mode)
+    updateAuthBar();
+    showScreen('setup-screen');
+  }
 }
